@@ -1,0 +1,28 @@
+{
+  "resources": [
+    {
+      "pattern": "application*.yml",
+      "bundle": ""
+    },
+    {
+      "pattern": "application*.properties",
+      "bundle": ""
+    },
+    {
+      "pattern": "db/migration/*.sql",
+      "bundle": ""
+    },
+    {
+      "pattern": "META-INF/spring.factories",
+      "bundle": ""
+    },
+    {
+      "pattern": "META-INF/spring/*.properties",
+      "bundle": ""
+    },
+    {
+      "pattern": "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+      "bundle": ""
+    }
+  ]
+}

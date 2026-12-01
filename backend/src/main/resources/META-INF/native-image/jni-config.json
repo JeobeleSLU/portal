@@ -1,0 +1,20 @@
+[
+  {
+    "name": "java.lang.System",
+    "methods": [
+      {"name": "loadLibrary", "parameterTypes": ["java.lang.String"]},
+      {"name": "load", "parameterTypes": ["java.lang.String"]}
+    ]
+  },
+  {
+    "name": "java.lang.Runtime",
+    "methods": [
+      {"name": "loadLibrary", "parameterTypes": ["java.lang.String"]},
+      {"name": "load", "parameterTypes": ["java.lang.String"]}
+    ]
+  },
+  {
+    "name": "com.mysql.cj.jdbc.Driver",
+    "methods": []
+  }
+]

@@ -1,0 +1,15 @@
+[
+  "com.bitlag.portal.config.LegacyPortalProperties",
+  "com.bitlag.portal.config.LegacyPortalProperties$Legacy",
+  "com.bitlag.portal.config.LegacyPortalProperties$Modules",
+  "com.bitlag.portal.config.LegacyPortalProperties$ModuleFlag",
+  "com.bitlag.portal.integration.legacy.client.LegacyHttpClient$LoginForm",
+  "com.bitlag.portal.integration.legacy.client.LegacyHttpClient$UserCookieJar",
+  "org.springframework.http.ProblemDetail",
+  "java.time.Instant",
+  "java.time.Duration",
+  "java.util.HashMap",
+  "java.util.LinkedHashMap",
+  "java.util.ArrayList",
+  "java.net.URI"
+]
