@@ -1,0 +1,156 @@
+# =============================================================================
+# Modern Student Portal Wrapper — Common Application Configuration
+# =============================================================================
+
+spring:
+  application:
+    name: portal-wrapper
+
+  # ---------------------------------------------------------------------------
+  # DataSource (MySQL 8) — configured via environment variables
+  # ---------------------------------------------------------------------------
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/portal?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:portal}
+    password: ${SPRING_DATASOURCE_PASSWORD:secret}
+    hikari:
+      maximum-pool-size: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:20}
+      minimum-idle: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:5}
+      connection-timeout: ${SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT_MS:30000}
+      idle-timeout: ${SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT_MS:600000}
+      max-lifetime: ${SPRING_DATASOURCE_HIKARI_MAX_LIFETIME_MS:1800000}
+
+  # ---------------------------------------------------------------------------
+  # JPA / Hibernate
+  # ---------------------------------------------------------------------------
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          time_zone: UTC
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  # ---------------------------------------------------------------------------
+  # Flyway
+  # ---------------------------------------------------------------------------
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:true}
+    locations: ${SPRING_FLYWAY_LOCATIONS:classpath:db/migration}
+    baseline-on-migrate: ${SPRING_FLYWAY_BASELINE_ON_MIGRATE:true}
+    validate-on-migrate: ${SPRING_FLYWAY_VALIDATE_ON_MIGRATE:true}
+    encoding: UTF-8
+
+  # ---------------------------------------------------------------------------
+  # Spring Session (JDBC)
+  # ---------------------------------------------------------------------------
+  session:
+    jdbc:
+      initialize-schema: ${SPRING_SESSION_JDBC_INITIALIZE_SCHEMA:always}
+      table-name: ${SPRING_SESSION_JDBC_TABLE_NAME:spring_session}
+      schema: ${SPRING_SESSION_JDBC_SCHEMA:public}
+    timeout: ${SPRING_SESSION_TIMEOUT:1800}
+
+  # ---------------------------------------------------------------------------
+  # Web / CORS
+  # ---------------------------------------------------------------------------
+  web:
+    cors:
+      allowed-origins: ${SPRING_WEB_CORS_ALLOWED_ORIGINS:http://localhost:3000}
+      allowed-methods: ${SPRING_WEB_CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+      allowed-headers: ${SPRING_WEB_CORS_ALLOWED_HEADERS:*}
+      allow-credentials: ${SPRING_WEB_CORS_ALLOW_CREDENTIALS:true}
+      max-age: ${SPRING_WEB_CORS_MAX_AGE:3600}
+
+  # ---------------------------------------------------------------------------
+  # Servlet Session Cookie
+  # ---------------------------------------------------------------------------
+  servlet:
+    session:
+      cookie:
+        http-only: ${SERVER_SERVLET_SESSION_COOKIE_HTTP_ONLY:true}
+        same-site: ${SERVER_SERVLET_SESSION_COOKIE_SAME_SITE:lax}
+        secure: ${SERVER_SERVLET_SESSION_COOKIE_SECURE:false}
+        path: ${SERVER_SERVLET_SESSION_COOKIE_PATH:/}
+        max-age: ${SERVER_SERVLET_SESSION_COOKIE_MAX_AGE:1800}
+
+# =============================================================================
+# Server
+# =============================================================================
+server:
+  port: ${BACKEND_PORT:8080}
+  servlet:
+    context-path: /
+
+# =============================================================================
+# Portal Legacy Integration Properties
+# =============================================================================
+portal:
+  legacy:
+    base-url: ${PORTAL_LEGACY_BASE_URL:https://portal.slu.edu.ph}
+    connect-timeout-ms: ${PORTAL_LEGACY_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${PORTAL_LEGACY_READ_TIMEOUT_MS:10000}
+    throttle-ms: ${PORTAL_LEGACY_THROTTLE_MS:500}
+    user-agent: ${PORTAL_LEGACY_USER_AGENT:"Mozilla/5.0 (compatible; PortalWrapper/1.0)"}
+    max-retries: ${PORTAL_LEGACY_MAX_RETRIES:2}
+    retry-backoff-ms: ${PORTAL_LEGACY_RETRY_BACKOFF_MS:1000}
+
+  modules:
+    schedule:
+      enabled: ${PORTAL_MODULES_SCHEDULE_ENABLED:false}
+    soa:
+      enabled: ${PORTAL_MODULES_SOA_ENABLED:false}
+
+# =============================================================================
+# Security
+# =============================================================================
+spring:
+  security:
+    csrf:
+      ignoring-ant-matchers: ${SPRING_SECURITY_CSRF_IGNORING_ANT_MATCHERS:/api/auth/**}
+
+# =============================================================================
+# Actuator
+# =============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:health,info,metrics,prometheus}
+  endpoint:
+    health:
+      show-details: ${MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS:when_authorized}
+  metrics:
+    tags:
+      application: ${MANAGEMENT_METRICS_TAGS_APPLICATION:portal-wrapper}
+
+# =============================================================================
+# Logging
+# =============================================================================
+logging:
+  level:
+    com.bitlag.portal: ${LOGGING_LEVEL_COM_BITLAG_PORTAL:DEBUG}
+    org.springframework.web.client: ${LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_CLIENT:DEBUG}
+    org.jsoup: ${LOGGING_LEVEL_ORG_JSUP:DEBUG}
+    org.hibernate.SQL: ${LOGGING_LEVEL_ORG_HIBERNATE_SQL:WARN}
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: ${LOGGING_PATTERN_CONSOLE:%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}
+
+# =============================================================================
+# OpenAPI / SpringDoc
+# =============================================================================
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: com.bitlag.portal.controller
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json

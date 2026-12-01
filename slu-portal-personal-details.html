@@ -1,0 +1,175 @@
+<!DOCTYPE html><html><head>
+    
+<meta charset="utf-8">
+<link rel="stylesheet" type="text/css" href="../lib/bootstrap/css/bootstrap.min.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/fonts/ptsans/stylesheet.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/mws-style.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/fonts/icomoon/style.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/icons/icol16.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/icons/icol32.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/themer.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/spinner.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/jui/css/jquery.ui.all.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/jui/jquery-ui.custom.css" media="screen">
+<link rel="shortcut icon" href="../lib/images/favicon.ico">
+<title>iSLU Student Portal</title>
+</head>
+<body onload="" oncontextmenu="return false;">
+   <div id="entirepageloader" style="width: 100%;height: 100%;background-color: #fff;position: absolute;z-index: 100000;opacity: .5; text-align:center; display:none;"><img id="loaderimg" src="../lib/images/default.gif" style="margin-top:25%;"></div>
+   <div id="mws-header" class="clearfix">
+    	<div id="mws-logo-container">
+        	<a href=""><div id="mws-logo-wrap">
+                    <img src="../lib/images/ico1.png">
+		</div></a>
+        </div>
+        <div id="mws-user-tools" class="clearfix">
+            <div id="mws-user-info" class="mws-inset">
+            	<div id="mws-user-photo">
+<img src="../lib/images/ungrdman.png" alt="User Photo">
+                </div>
+                <div id="mws-user-functions">
+                    <div id="mws-username">
+                        JEOBELE M. CEDEÑO
+                    </div>
+                    <ul>
+                        <li><a href="../logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="mws-wrapper">
+		<div id="mws-sidebar-stitch"></div>
+		<div id="mws-sidebar-bg"></div>
+        <div id="mws-sidebar">
+            <div id="mws-nav-collapse">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div id="mws-searchbox" class="mws-inset" style="text-align: center;">
+            	<l style="color: #fff;"><strong>FIRST SEMESTER, 2026-2027</strong></l>
+            </div>            <div id="mws-navigation">
+                <ul>
+<li><a href="../students/home" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-home"></i> Home</a></li>
+<li><a href="../students/classsched" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-table"></i> Schedule</a></li>
+<li><a href="../students/attendance" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-pushpin"></i> Attendance</a></li>
+<li><a href="../students/soa" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-calculate"></i> Statement of Accounts</a></li>
+<li><a href="../students/grades" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-stats-up"></i> Grades</a></li>
+<li><a href="../students/evaluation" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-edit"></i> Evaluation of Faculty</a></li>
+<li><a href="../students/transcript" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-th-list"></i> Transcript of Records</a></li>
+<li><a href="../students/checklist" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-ok-sign"></i> Curriculum Checklist</a></li>
+<li><a href="../students/medical" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-google-plus"></i> Medical Record</a></li>
+<li class="active"><a href="../students/profile" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-business-card"></i> Personal Details</a></li>
+<li><a href="../searchjournalperiodical" target="_blank"><i class="icon-book"></i> Journal/Periodical</a></li><li><a href="../students/about" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-info-sign"></i> Downloadables /<br>About iSLU</a></li>
+                </ul>
+            </div>
+        </div>
+        <div id="mws-container" class="clearfix">
+            <div class="container">
+<div class="mws-panel grid_8">
+                	<div class="mws-panel-header">
+                    	<span><i class="icon-business-card"></i> User Profile</span>
+                    </div>
+                    <div class="mws-panel-body">
+<table width="100%">   <tbody><tr>       <td valign="top" width="10">           <ul class="thumbnails mws-gallery">
+               <li>
+                   <span class="thumbnail"><img src="../../islu_uploads/blankface.jpg" alt=""></span>
+                   <span class="mws-gallery-overlay">
+                   </span>
+               </li>
+           </ul><button type="button" class="btn" onclick="Dsp(1);" style="width: 160px; text-align: left; margin-top: 5px;"><i class="icol-vcard"></i> Personal Details</button><br><button type="button" class="btn" onclick="Dsp(2);" style="width: 160px; text-align: left; margin-top: 5px;" "=""><i class="icol-user-business-boss"></i> Account Info</button><br><button type="button" class="btn" id="change" onclick="Dsp(3);" style="width: 160px; text-align: left; margin-top: 5px;" "=""><i class="icol-ui-text-field-password"></i> Change Password</button><br>       </td>       <td style="padding-left: 20px;" valign="top"><div width="100%" id="PD" style="padding: 30px; border: 1px solid #ddd;">   <table width="100%">       <tbody><tr>           <td colspan="2" style="border-bottom: 1px solid #ddd;"><strong style="color: #737373; font-size: 14px;">GENERAL INFORMATION</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;" width="180">Gender:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>MALE</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Birthday:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>December  13, 2004</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Citizenship:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>FILIPINO</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Religion:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>ROMAN CATHOLIC</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Civil Status:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>SINGLE</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Birthplace:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>TARLAC CITY</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Nationality:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>FILIPINO</strong></td>       </tr>       <tr>           <td colspan="2">&nbsp;</td>       </tr>       <tr>           <td colspan="2" style="border-bottom: 1px solid #ddd;"><strong style="color: #737373; font-size: 14px;">CONTACT INFORMATION</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;" width="180">Home Address:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>MATARKI ST CORAL, PANIQUI, TARLAC</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Home Telephone No:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>N/A</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;" width="180">Baguio Address:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>N/A</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Baguio Telephone No:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>N/A</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Cellphone No:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>09503538319</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Email Address:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>jeobelecedeno163@gmail.com</strong></td>       </tr>       <tr>           <td colspan="2">&nbsp;</td>       </tr>       <tr>           <td colspan="2" style="border-bottom: 1px solid #ddd;"><strong style="color: #737373; font-size: 14px;">CONTACT PERSONS</strong></td>       </tr>       <tr>           <td colspan="2" style="border-bottom: 1px solid #ddd;"><strong style="color: #737373; font-size: 13px;">Parents</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;" width="180">Father's Name:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>JESUS MANALO CEDEÑO</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Occupation:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>DECEASED</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;" width="180">Mother's Maiden Name:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>MARIBEL DULAY MUNAR</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Occupation:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>DOMESTIC HELPER</strong></td>       </tr>   </tbody></table><br>   <strong style="color: #5d0808;">NOTE:</strong> For corrections please email <a href="mailto:records@slu.edu.ph">records@slu.edu.ph</a><br></div><div width="100%" id="AI" style="padding: 30px; border: 1px solid #ddd; display: none;">   <table width="100%">       <tbody><tr>           <td colspan="2" style="border-bottom: 1px solid #ddd;"><strong style="color: #737373; font-size: 14px;">ACCOUNT INFORMATION</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;" width="180">User ID/Login ID:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>2241615</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Account Name:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>Jeobele M. Cedeño</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Date Registered:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>July      24, 2023</strong></td>       </tr>       <tr>           <td style="border-bottom: 1px solid #ddd;">Account Type:</td>           <td style="border-bottom: 1px solid #ddd;"><strong>Student</strong></td>       </tr>   </tbody></table></div><div width="100%" id="CP" style="padding: 30px; border: 1px solid #ddd; display: none;"><form class="mws-form" id="pform" name="pform" method="post">
+<div id="errcntr"></div>
+<input type="hidden" name="changepass" value="1">
+<input type="hidden" name="txtidno" value="2241615">
+<div class="mws-form-inline">
+<div class="mws-form-row bordered">
+   <label class="mws-form-label">Old Password:</label>
+   <div class="mws-form-item">
+       <input type="password" name="txtoldpass" class="large" value="">
+   </div>
+</div>
+<div class="mws-form-row bordered">
+   <label class="mws-form-label">New Password:</label>
+   <div class="mws-form-item">
+       <input type="password" name="txtnewpass" class="large" value="">
+   </div>
+</div>
+<div class="mws-form-row bordered">
+   <label class="mws-form-label">Retype Password:</label>
+   <div class="mws-form-item">
+       <input type="password" name="txtretypepass" class="large" value="">
+   </div>
+</div>
+</div>
+<div class="mws-button-row">
+   <button type="submit" class="btn btn-primary"><i class="icol-disk"></i> Save</button>
+   <button type="button" class="btn" onclick="document.location.href = 'profile';"><i class="icol-cross-octagon-fram"></i> Cancel</button>
+</div>
+</form></div>       </td>   </tr></tbody></table><script>   function Dsp(d) {       var PD = document.getElementById('PD');       var AI = document.getElementById('AI');       var CP = document.getElementById('CP');       if (d == 1) {           PD.style.display = 'block';           AI.style.display = 'none';           CP.style.display = 'none';       }       if (d == 2) {           PD.style.display = 'none';           AI.style.display = 'block';           CP.style.display = 'none';       }       if (d == 3) {           PD.style.display = 'none';           AI.style.display = 'none';           CP.style.display = 'block';       }   }</script>                    </div>
+		</div>
+            </div>
+            <div id="mws-footer">
+                Copyright © <script>document.write(new Date().getFullYear())</script>2026 <strong>Saint Louis University Inc.</strong> All rights reserved.
+            </div>
+        </div>
+    </div>
+    <script src="../lib/js/libs/jquery-1.8.3.min.js"></script>
+    <script src="../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="../lib/js/core/mws.js"></script>
+<script>
+document.addEventListener('keydown', function (event) {
+    if (event.key === "F12" || 
+        (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) || 
+        (event.ctrlKey && event.key === "U")) {
+        event.preventDefault();
+        return false;
+    }
+});
+</script><script>
+    let element = new Image();
+    Object.defineProperty(element, 'id', {
+        get: function () {
+            document.body.innerHTML = "<h1>Developer tools are not allowed!</h1>";
+        }
+    });
+    console.log(element);
+</script><script>
+        document.addEventListener("contextmenu", function(e){
+          e.preventDefault();
+        }, false);
+
+        document.onkeydown = function(e) {
+          // F12
+          if(e.keyCode == 123) return false;
+          // Ctrl+Shift+I
+          if(e.ctrlKey && e.shiftKey && e.keyCode == 73) return false;
+          // Ctrl+Shift+J
+          if(e.ctrlKey && e.shiftKey && e.keyCode == 74) return false;
+          // Ctrl+U
+          if(e.ctrlKey && e.keyCode == 85) return false;
+        }
+      </script>
+
+
+<script src="../lib/js/libs/blockUI.js"></script>
+<script src="../lib/js/libs/functions.js"></script>
+<script>
+    $("#pform").on('submit', function(e) {
+        $('#errcntr').html('');
+        block($('#pform'));
+        $.ajax({
+            type: 'POST',
+            data: $("#pform").serialize(),
+            success: function(response) {
+                $('body').append('<script id="vinzscript">'+response+'<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            },
+            error: function() {
+                location.href='';
+            }
+        });
+        return false;
+      });
+</script>
+</body></html>

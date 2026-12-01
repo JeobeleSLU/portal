@@ -1,33 +1,61 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Build outputs
+/target
+/backend/target
+/frontend/.next
+/frontend/out
+/frontend/dist
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Dependencies
+/node_modules
+/backend/.mvn/wrapper/maven-wrapper.jar
 
-### IntelliJ IDEA ###
+# IDE
 .idea
-*.iws
 *.iml
-*.ipr
+.vscode
+*.swp
+*.swo
+*~
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# OS
+.DS_Store
+Thumbs.db
 
-### VS Code ###
-.vscode/
+# Environment
+.env
+.env.local
+.env.*.local
+/backend/.env
+/frontend/.env.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+/backend/logs
+
+# Test
+/coverage
+/frontend/coverage
+/backend/target/surefire-reports
+/backend/target/failsafe-reports
+
+# Database
+*.sqlite
+*.db
+
+# Docker
+.docker
+
+# Figma
+.figma
+
+# Misc
+*.bak
+*.tmp
+*.temp
+
+# Memory bank and agent files
+memory-bank/
+.clinerules/

@@ -1,0 +1,47 @@
+# =============================================================================
+# Test Profile — Testcontainers MySQL
+# =============================================================================
+
+spring:
+  datasource:
+    url: jdbc:tc:mysql:8.0:///portal
+    username: test
+    password: test
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  flyway:
+    enabled: true
+
+  session:
+    jdbc:
+      initialize-schema: always
+
+portal:
+  legacy:
+    base-url: http://localhost:9999  # Mock server in tests
+    connect-timeout-ms: 1000
+    read-timeout-ms: 2000
+    throttle-ms: 0
+
+  modules:
+    schedule:
+      enabled: false
+    soa:
+      enabled: false
+
+logging:
+  level:
+    com.bitlag.portal: DEBUG
+    org.springframework.web.client: DEBUG
+    org.jsoup: DEBUG
+    org.testcontainers: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
