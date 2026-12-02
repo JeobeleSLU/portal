@@ -46,16 +46,16 @@ export function NavList({ capabilities, collapsed = false, onNavigate, className
           aria-current={active ? "page" : undefined}
           title={collapsed ? portalModule.label : undefined}
           className={cn(
-            "flex items-center gap-space-sm rounded-sm px-2.5 py-2 text-body-md transition-colors",
-            "focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 focus-visible:outline-none",
+            "flex items-center gap-space-sm rounded-lg px-space-md py-space-sm text-label-md transition-colors",
+            "focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none",
             collapsed && "justify-center",
             active
-              ? "bg-primary font-medium text-on-primary shadow-surface"
-              : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
+              ? "bg-surface-container-high font-semibold text-primary"
+              : "font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary",
             isSoon && !active && "text-secondary"
           )}
         >
-          <Icon aria-hidden="true" className="size-5 shrink-0" />
+          <Icon aria-hidden="true" className="size-[18px] shrink-0" />
           {!collapsed && (
             <span className="flex min-w-0 flex-1 items-center justify-between gap-space-xs">
               <span className="truncate">{portalModule.label}</span>
@@ -72,19 +72,24 @@ export function NavList({ capabilities, collapsed = false, onNavigate, className
   };
 
   return (
-    <nav aria-label="Portal sections" className={cn("flex-1 overflow-y-auto p-2", className)}>
-      <ul className="flex flex-col gap-0.5">
+    <nav aria-label="Portal sections" className={cn("flex-1 overflow-y-auto px-space-sm py-space-sm", className)}>
+      {!collapsed && (
+        <p className="px-space-md pb-space-xs text-label-sm font-semibold tracking-wider text-secondary uppercase">
+          Academic Navigation
+        </p>
+      )}
+      <ul className="flex flex-col gap-1">
         {enabled.map((portalModule) => renderLink(portalModule, false))}
       </ul>
 
       {soon.length > 0 && (
         <div className="mt-space-md border-t border-outline-variant pt-space-sm">
           {!collapsed && (
-            <p className="px-2.5 pb-1 text-label-sm font-medium tracking-wider text-secondary uppercase">
+            <p className="px-space-md pb-1 text-label-sm font-medium tracking-wider text-secondary uppercase">
               Coming soon
             </p>
           )}
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex flex-col gap-1">
             {soon.map((portalModule) => renderLink(portalModule, true))}
           </ul>
         </div>

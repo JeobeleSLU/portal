@@ -37,20 +37,25 @@ class HomeParserTest extends AbstractParserTest {
         assertTrue(data.status().isEnrolled());
         assertTrue(data.status().rawText().contains("CURRENTLY ENROLLED"));
 
-        // Dean's List
+        // Dean's List — the fixture carries five rows inside the student-status panel.
+        // The legacy header row uses <td><strong> instead of <th>, so this asserts the
+        // table is actually parsed rather than skipped.
         List<DeanListEntry> deansList = data.deansList();
         assertNotNull(deansList);
-        // Should have at least some entries from fixture
-        if (!deansList.isEmpty()) {
-            DeanListEntry entry = deansList.get(0);
-            assertNotNull(entry.semester());
-            assertNotNull(entry.courseAndYear());
-            assertNotNull(entry.average());
-            assertNotNull(entry.rank());
-        }
+        assertEquals(5, deansList.size());
+        DeanListEntry firstEntry = deansList.get(0);
+        assertEquals("FIRST SEMESTER, 2023-2024", firstEntry.semester());
+        assertEquals("BSIT 1", firstEntry.courseAndYear());
+        assertEquals("88.6956", firstEntry.average());
+        assertEquals("309.5", firstEntry.rank());
 
-        // Announcements
+        // The status sentence must not swallow the Dean's List table text.
+        assertFalse(data.status().rawText().contains("Dean's List"));
+
+        // Announcements — the fixture's panel lists three bulletins.
         List<Announcement> announcements = data.announcements();
         assertNotNull(announcements);
+        assertEquals(3, announcements.size());
+        assertTrue(announcements.get(0).title().contains("ELECTRONIC RESOURCES"));
     }
 }

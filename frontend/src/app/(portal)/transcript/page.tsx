@@ -1,37 +1,213 @@
 "use client";
 
 import React from "react";
-import { clientApi } from "@/lib/api";
-import { TranscriptData, TranscriptTerm, TranscriptCourse, GradeStatus } from "@/types/api";
 import {
+  AlertCircle,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
   FileText,
   GraduationCap,
-  AlertCircle,
-  CheckCircle,
-  Clock,
   RefreshCw,
-  ChevronDown,
-  ChevronRight,
+  Search,
+  type LucideIcon,
 } from "lucide-react";
+import { clientApi } from "@/lib/api";
+import { cn } from "@/lib/cn";
+import { formatUnits } from "@/lib/format";
+import { GradeStatus, TranscriptCourse, TranscriptData } from "@/types/api";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Spinner,
+  StaleBadge,
+  type BadgeVariant,
+  type Column,
+} from "@/components/ui";
 
-const GRADE_STATUS_CONFIG: Record<GradeStatus, { label: string; className: string; icon: React.ReactNode }> = {
-  GRADED: { label: "Graded", className: "bg-green-100 text-green-700", icon: <CheckCircle className="w-3.5 h-3.5" /> },
-  PENDING_EVALUATION: { label: "Pending Evaluation", className: "bg-amber-100 text-amber-700", icon: <Clock className="w-3.5 h-3.5" /> },
-  IN_PROGRESS: { label: "In Progress", className: "bg-blue-100 text-blue-700", icon: <AlertCircle className="w-3.5 h-3.5" /> },
+type TranscriptMeta = { semesterLabel: string; fetchedAt: string; stale: boolean };
+type TranscriptResponse = { data: TranscriptData; meta: TranscriptMeta };
+
+/** Chip tone + explanation for every grade lifecycle state the API can return. */
+const GRADE_STATUS_CONFIG: Record<
+  GradeStatus,
+  { label: string; variant: BadgeVariant; description: string }
+> = {
+  GRADED: {
+    label: "Graded",
+    variant: "success",
+    description: "Final grade released and credited to the scholastic record.",
+  },
+  PENDING_EVALUATION: {
+    label: "Pending evaluation",
+    variant: "warning",
+    description: "A faculty evaluation must be completed before the grade is released.",
+  },
+  IN_PROGRESS: {
+    label: "In progress",
+    variant: "info",
+    description: "Grading window is still open; units are credited once finalized.",
+  },
 };
+
+const EMPTY_CELL = <span className="text-outline">—</span>;
+
+const SELECT_CLASSES =
+  "h-8 w-full appearance-none rounded-sm border border-outline-variant bg-surface-container-lowest pl-space-sm pr-8 text-label-md text-on-surface shadow-surface transition-colors hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary-container";
+
+const CHIP_CLASSES =
+  "inline-flex items-center gap-1 rounded-sm bg-surface-container-lowest px-space-sm py-1 text-label-sm text-secondary";
+
+/** Numeric grade values only — non-numeric entries are ignored when averaging. */
+function parseGradeValue(raw?: string): number | null {
+  if (!raw) return null;
+  const value = Number(raw.trim());
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** Unit-weighted average across every course that already carries a numeric grade. */
+function computeGwa(courses: TranscriptCourse[]): number | null {
+  let weighted = 0;
+  let units = 0;
+  for (const course of courses) {
+    const grade = parseGradeValue(course.grade);
+    if (grade === null || !Number.isFinite(course.units) || course.units <= 0) continue;
+    weighted += grade * course.units;
+    units += course.units;
+  }
+  return units > 0 ? weighted / units : null;
+}
+
+function formatGwa(value: number | null): string {
+  return value === null ? "—" : value.toFixed(2);
+}
+
+function sumUnits(courses: TranscriptCourse[]): number {
+  return courses.reduce(
+    (sum, course) => (Number.isFinite(course.units) ? sum + course.units : sum),
+    0
+  );
+}
+
+const COLUMNS: Column<TranscriptCourse>[] = [
+  {
+    key: "courseNumber",
+    header: "Course Code",
+    className: "whitespace-nowrap",
+    render: (course) => (
+      <span className="flex items-center gap-space-xs">
+        <span aria-hidden="true" className="h-6 w-1.5 shrink-0 rounded-full bg-primary" />
+        <span className="font-mono text-data-tabular font-bold text-primary">
+          {course.courseNumber}
+        </span>
+      </span>
+    ),
+  },
+  {
+    key: "descriptiveTitle",
+    header: "Course Title",
+    render: (course) => <span className="text-on-surface">{course.descriptiveTitle}</span>,
+  },
+  {
+    key: "units",
+    header: "Units",
+    align: "right",
+    numeric: true,
+    className: "whitespace-nowrap",
+    render: (course) => formatUnits(course.units),
+  },
+  {
+    key: "grade",
+    header: "Grade",
+    align: "right",
+    numeric: true,
+    className: "whitespace-nowrap",
+    render: (course) =>
+      course.grade ? (
+        <span className="inline-block rounded-sm bg-secondary-container px-1.5 py-0.5 font-mono text-data-tabular font-bold text-primary">
+          {course.grade}
+        </span>
+      ) : (
+        EMPTY_CELL
+      ),
+  },
+  {
+    key: "gradeStatus",
+    header: "Remarks",
+    align: "center",
+    className: "whitespace-nowrap",
+    render: (course) => {
+      const status = GRADE_STATUS_CONFIG[course.gradeStatus];
+      return (
+        <Badge variant={status.variant} size="sm" dot>
+          {status.label}
+        </Badge>
+      );
+    },
+  },
+];
+
+function HeaderMetric({
+  label,
+  hint,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  hint?: string;
+  value: React.ReactNode;
+  icon?: LucideIcon;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-space-sm px-space-md py-space-sm sm:border-l sm:border-outline-variant sm:first:border-l-0 sm:first:pl-0">
+      <div className="min-w-0">
+        <p className="text-label-sm font-semibold tracking-wider text-secondary uppercase">
+          {label}
+        </p>
+        <p className="mt-0.5 flex items-baseline gap-space-xs font-display text-headline-md text-primary">
+          <span className="font-tabular">{value}</span>
+          {hint && (
+            <span className="text-body-sm font-normal text-on-surface-variant">{hint}</span>
+          )}
+        </p>
+      </div>
+      {Icon && (
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary-container text-primary"
+        >
+          <Icon className="size-4" />
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function TranscriptPage() {
   const [data, setData] = React.useState<TranscriptData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
-  const [meta, setMeta] = React.useState<{ semesterLabel: string; fetchedAt: string; stale: boolean } | null>(null);
+  const [meta, setMeta] = React.useState<TranscriptMeta | null>(null);
   const [expandedTerms, setExpandedTerms] = React.useState<Set<number>>(new Set());
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [termFilter, setTermFilter] = React.useState<string>("ALL");
 
   React.useEffect(() => {
-    clientApi.get<{ data: TranscriptData; meta: { semesterLabel: string; fetchedAt: string; stale: boolean } }>("/transcript")
+    clientApi.get<TranscriptResponse>("/transcript")
       .then((res) => {
         setData(res.data);
         setMeta(res.meta);
+        setExpandedTerms(new Set(res.data.terms.map((term) => term.id)));
         setError(null);
       })
       .catch((err) => {
@@ -56,9 +232,10 @@ export default function TranscriptPage() {
   const handleRefresh = async () => {
     setLoading(true);
     try {
-      const res = await clientApi.get<{ data: TranscriptData; meta: { semesterLabel: string; fetchedAt: string; stale: boolean } }>("/transcript");
+      const res = await clientApi.get<TranscriptResponse>("/transcript");
       setData(res.data);
       setMeta(res.meta);
+      setExpandedTerms(new Set(res.data.terms.map((term) => term.id)));
       setError(null);
     } catch (err) {
       if (err instanceof Error && "status" in err) {
@@ -76,197 +253,442 @@ export default function TranscriptPage() {
     }
   };
 
-  if (loading) {
+  const terms = data?.terms ?? [];
+  const allCourses = terms.flatMap((term) => term.courses);
+
+  const cumulativeGwa = computeGwa(allCourses);
+  const totalUnits = sumUnits(allCourses);
+  const completedUnits = sumUnits(
+    allCourses.filter((course) => course.gradeStatus === "GRADED")
+  );
+  const gradedCount = allCourses.filter((course) => course.gradeStatus === "GRADED").length;
+  const inProgressCount = allCourses.filter((course) => course.gradeStatus === "IN_PROGRESS").length;
+  const pendingCount = allCourses.filter(
+    (course) => course.gradeStatus === "PENDING_EVALUATION"
+  ).length;
+  const openCourses = allCourses.filter((course) => course.gradeStatus !== "GRADED");
+
+  const normalisedSearch = searchTerm.trim().toLowerCase();
+  const isFiltered = normalisedSearch !== "" || termFilter !== "ALL";
+
+  const visibleTerms = terms
+    .filter((term) => termFilter === "ALL" || String(term.id) === termFilter)
+    .map((term) => ({
+      term,
+      courses:
+        normalisedSearch === ""
+          ? term.courses
+          : term.courses.filter(
+              (course) =>
+                course.courseNumber.toLowerCase().includes(normalisedSearch) ||
+                course.descriptiveTitle.toLowerCase().includes(normalisedSearch)
+            ),
+    }))
+    .filter(({ courses }) => normalisedSearch === "" || courses.length > 0);
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setTermFilter("ALL");
+  };
+
+  if (loading && !data) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
+      <div className="flex min-h-64 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest">
+        <Spinner size="lg" label="Loading transcript" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-lg text-red-700">
-        <p>{error}</p>
-        <button onClick={() => window.location.reload()} className="mt-4 text-sm font-medium text-red-600 hover:underline">
-          Try again
-        </button>
+      <div className="flex flex-col gap-space-lg">
+        <PageHeader
+          eyebrow="Office of the University Registrar"
+          title="Transcript of Records"
+          subtitle="Cumulative collegiate record of completed coursework and computed weighted standing"
+        />
+        <Alert
+          variant="danger"
+          title="Transcript could not be loaded"
+          action={
+            <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
+              Try again
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       </div>
     );
   }
 
-  if (!data || data.terms.length === 0) {
+  if (!data || terms.length === 0) {
     return (
-      <div className="text-center py-12">
-        <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-500">No transcript data available. Click "Sync" to fetch.</p>
+      <div className="flex flex-col gap-space-lg">
+        <PageHeader
+          eyebrow="Office of the University Registrar"
+          title="Transcript of Records"
+          subtitle="Cumulative collegiate record of completed coursework and computed weighted standing"
+        />
+        <EmptyState
+          icon={FileText}
+          title="No transcript data available"
+          description="Your scholastic record appears here once the university portal transcript is synced."
+          action={
+            <Button variant="secondary" size="sm" onClick={handleRefresh} loading={loading}>
+              Sync transcript
+            </Button>
+          }
+        />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header with semester and refresh */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Transcript</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {meta?.semesterLabel || "All Semesters"}
-            {meta?.stale && (
-              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
-                Stale data
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
+    <div className="flex flex-col gap-space-lg">
+      <Alert variant="info" title="Informational student copy">
+        This transcript is a non-official copy generated from the university portal record. Official
+        copies carrying the Registrar&apos;s dry seal can be requested from the Student Services
+        counter or the portal helpdesk.
+      </Alert>
+
+      <PageHeader
+        eyebrow="Office of the University Registrar"
+        title="Transcript of Records"
+        subtitle="Cumulative collegiate record reflecting completed academic coursework and computed weighted standing"
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleRefresh}
-            disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors disabled:opacity-50"
+            loading={loading}
+            leftIcon={<RefreshCw aria-hidden="true" className="size-4" />}
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
-          </button>
+            Refresh
+          </Button>
+        }
+      />
+
+      <StaleBadge meta={meta} className="-mt-space-sm" />
+
+      {/* Cumulative figures block */}
+      <Card>
+        <CardContent className="grid grid-cols-1 gap-space-sm py-0 sm:grid-cols-2 xl:grid-cols-4">
+          <HeaderMetric
+            label="Cumulative GWA"
+            hint={`of ${gradedCount} graded`}
+            value={formatGwa(cumulativeGwa)}
+            icon={GraduationCap}
+          />
+          <HeaderMetric
+            label="Units completed"
+            hint="credits"
+            value={formatUnits(completedUnits)}
+            icon={CheckCircle2}
+          />
+          <HeaderMetric
+            label="Units on record"
+            hint={`${allCourses.length} courses`}
+            value={formatUnits(totalUnits)}
+            icon={BookOpen}
+          />
+          <HeaderMetric
+            label="Terms on record"
+            hint={openCourses.length > 0 ? `${openCourses.length} open` : "all finalized"}
+            value={terms.length}
+            icon={FileText}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Filter toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-space-md rounded-lg border border-outline-variant bg-surface-container-low p-space-sm shadow-card">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-space-sm">
+          <div className="relative min-w-0 flex-1 sm:max-w-xs">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-space-sm size-4 -translate-y-1/2 text-outline"
+            />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Search course code or title"
+              aria-label="Search transcript courses"
+              className="h-8 w-full rounded-sm border border-outline-variant bg-surface-container-lowest pr-space-sm pl-8 text-body-sm text-on-surface shadow-surface transition-colors placeholder:text-outline focus:ring-2 focus:ring-primary-container focus:outline-none"
+            />
+          </div>
+          <div className="flex items-center gap-space-xs">
+            <label
+              htmlFor="transcript-term-filter"
+              className="text-label-sm font-semibold tracking-wider whitespace-nowrap text-secondary uppercase"
+            >
+              Term
+            </label>
+            <select
+              id="transcript-term-filter"
+              value={termFilter}
+              onChange={(event) => setTermFilter(event.target.value)}
+              className={SELECT_CLASSES}
+            >
+              <option value="ALL">All academic terms</option>
+              {terms.map((term) => (
+                <option key={term.id} value={String(term.id)}>
+                  {term.termLabel}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+        <span className="font-mono text-data-code text-secondary">
+          {isFiltered
+            ? `${visibleTerms.reduce((sum, entry) => sum + entry.courses.length, 0)} of ${allCourses.length} courses shown`
+            : `${allCourses.length} courses on record`}
+        </span>
       </div>
 
-      {/* Terms Accordion */}
-      <div className="space-y-4">
-        {data.terms.map((term: TranscriptTerm) => {
-          const isExpanded = expandedTerms.has(term.id);
-          const gradedCourses = term.courses.filter(c => c.gradeStatus === "GRADED");
-          const inProgressCourses = term.courses.filter(c => c.gradeStatus === "IN_PROGRESS");
-          const pendingCourses = term.courses.filter(c => c.gradeStatus === "PENDING_EVALUATION");
-          const termUnits = term.courses.reduce((sum, c) => sum + c.units, 0);
-          const termGPA = gradedCourses.length > 0
-            ? (gradedCourses.reduce((sum, c) => sum + parseFloat(c.grade || "0"), 0) / gradedCourses.length).toFixed(3)
-            : "—";
+      <div className="grid grid-cols-1 gap-space-lg xl:grid-cols-12 xl:items-start">
+        {/* Primary academic ledger */}
+        <div className="flex flex-col gap-space-md xl:col-span-8">
+          {visibleTerms.length === 0 ? (
+            <EmptyState
+              icon={Search}
+              title="No matching courses"
+              description="No course on this transcript matches the current search and term filter."
+              action={
+                <Button variant="secondary" size="sm" onClick={resetFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            visibleTerms.map(({ term, courses }) => {
+              const isExpanded = expandedTerms.has(term.id);
+              const termUnits = sumUnits(term.courses);
+              const termGwa = computeGwa(term.courses);
+              const termGraded = term.courses.filter(
+                (course) => course.gradeStatus === "GRADED"
+              ).length;
+              const contentId = `transcript-term-${term.id}`;
 
-          return (
-            <div key={term.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <button
-                onClick={() => toggleTerm(term.id)}
-                className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <FileText className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{term.termLabel}</h3>
-                    <p className="text-sm text-gray-500">{term.courses.length} courses • {termUnits} units</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 text-sm text-gray-500">
-                  <span className="font-medium text-gray-900">GPA: {termGPA}</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
-                </div>
-              </button>
+              return (
+                <Card key={term.id} className="overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => toggleTerm(term.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={contentId}
+                    className="flex w-full flex-wrap items-center justify-between gap-space-sm bg-surface-container-low p-space-md text-left transition-colors hover:bg-surface-container"
+                  >
+                    <div className="flex min-w-0 items-center gap-space-sm">
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                          "size-4 shrink-0 text-primary transition-transform",
+                          !isExpanded && "-rotate-90"
+                        )}
+                      />
+                      <div className="min-w-0">
+                        <h2 className="font-display text-headline-sm text-primary">
+                          {term.termLabel}
+                        </h2>
+                        <p className="text-body-sm text-on-surface-variant">
+                          {term.courses.length}{" "}
+                          {term.courses.length === 1 ? "course" : "courses"} • {termGraded} graded
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-space-xs">
+                      <span className={CHIP_CLASSES}>
+                        Units:
+                        <span className="font-tabular text-data-tabular font-bold text-on-surface">
+                          {formatUnits(termUnits)}
+                        </span>
+                      </span>
+                      <span className={CHIP_CLASSES}>
+                        Term GWA:
+                        <span className="font-tabular text-data-tabular font-bold text-primary">
+                          {formatGwa(termGwa)}
+                        </span>
+                      </span>
+                    </div>
+                  </button>
 
-              {isExpanded && (
-                <div className="border-t border-gray-100 p-4">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead>
-                        <tr className="bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          <th className="px-4 py-2">Course</th>
-                          <th className="px-4 py-2 hidden md:table-cell">Grade</th>
-                          <th className="px-4 py-2 hidden md:table-cell">Status</th>
-                          <th className="px-4 py-2">Units</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {term.courses.map((course: TranscriptCourse) => {
-                          const statusConfig = GRADE_STATUS_CONFIG[course.gradeStatus];
-                          return (
-                            <tr key={course.id} className="hover:bg-gray-50">
-                              <td className="px-4 py-3">
-                                <div className="font-medium text-gray-900">{course.courseNumber}</div>
-                                <div className="text-sm text-gray-500">{course.descriptiveTitle}</div>
-                              </td>
-                              <td className="px-4 py-3 hidden md:table-cell font-medium text-gray-900">{course.grade ?? "—"}</td>
-                              <td className="px-4 py-3 hidden md:table-cell">
-                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.className}`}>
-                                  {statusConfig.icon}
-                                  {statusConfig.label}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-center text-gray-900">{course.units}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  {isExpanded && (
+                    <div id={contentId}>
+                      <DataTable
+                        columns={COLUMNS}
+                        data={courses}
+                        keyExtractor={(course) => course.id}
+                        caption={`${term.termLabel} coursework`}
+                        striped
+                        className="rounded-none border-0"
+                      />
+                      <CardFooter className="bg-surface-container-low/40">
+                        <div className="flex flex-wrap items-center gap-space-md text-label-md text-secondary">
+                          <span>
+                            Total term units{" "}
+                            <span className="font-tabular text-data-tabular font-semibold text-on-surface">
+                              {formatUnits(termUnits)}
+                            </span>
+                          </span>
+                          <span aria-hidden="true" className="text-outline-variant">
+                            •
+                          </span>
+                          <span>
+                            Term GWA{" "}
+                            <span className="font-tabular text-data-tabular font-semibold text-primary">
+                              {formatGwa(termGwa)}
+                            </span>
+                          </span>
+                        </div>
+                        <span className="text-label-md text-on-surface-variant">
+                          {termGraded} of {term.courses.length} finalized
+                        </span>
+                      </CardFooter>
+                    </div>
+                  )}
+                </Card>
+              );
+            })
+          )}
+
+          {openCourses.length > 0 && (
+            <Alert
+              variant="info"
+              title="Current term notice"
+              action={
+                <Badge variant="info" size="sm" dot>
+                  Active session
+                </Badge>
+              }
+            >
+              {openCourses.length} {openCourses.length === 1 ? "course is" : "courses are"} still
+              in progress or awaiting a faculty evaluation. Those units are credited to this record
+              only after the faculty finalizes the grade.
+            </Alert>
+          )}
+        </div>
+
+        {/* Contextual sidebar */}
+        <div className="flex flex-col gap-space-md xl:col-span-4">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-space-sm">
+                <AlertCircle aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <CardTitle>Remarks Legend</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-space-sm">
+              {(Object.keys(GRADE_STATUS_CONFIG) as GradeStatus[]).map((status) => {
+                const config = GRADE_STATUS_CONFIG[status];
+                return (
+                  <div
+                    key={status}
+                    className="flex flex-col gap-space-xs rounded-md bg-surface-container-low p-space-sm"
+                  >
+                    <Badge variant={config.variant} size="sm" dot>
+                      {config.label}
+                    </Badge>
+                    <p className="text-body-sm text-on-surface-variant">{config.description}</p>
                   </div>
-                </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-space-sm">
+                <Clock aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <CardTitle>Open Coursework</CardTitle>
+              </div>
+              <Badge variant={openCourses.length > 0 ? "warning" : "neutral"} size="sm">
+                {openCourses.length}
+              </Badge>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-space-sm">
+              {openCourses.length === 0 ? (
+                <p className="text-body-sm text-on-surface-variant">
+                  Every course on this transcript has a released final grade.
+                </p>
+              ) : (
+                openCourses.map((course) => (
+                  <div
+                    key={course.id}
+                    className="flex flex-wrap items-center justify-between gap-space-sm rounded-md bg-surface-container-low px-space-sm py-space-xs"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-mono text-data-tabular font-semibold text-primary">
+                        {course.courseNumber}
+                      </span>
+                      <span className="block truncate font-mono text-data-code text-secondary">
+                        {course.descriptiveTitle}
+                      </span>
+                    </span>
+                    <Badge variant={GRADE_STATUS_CONFIG[course.gradeStatus].variant} size="sm" dot>
+                      {GRADE_STATUS_CONFIG[course.gradeStatus].label}
+                    </Badge>
+                  </div>
+                ))
               )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Total Terms</p>
-              <p className="text-2xl font-bold text-gray-900">{data.terms.length}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Completed Courses</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {data.terms.flatMap(t => t.courses).filter(c => c.gradeStatus === "GRADED").length}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-              <AlertCircle className="w-5 h-5 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">In Progress</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {data.terms.flatMap(t => t.courses).filter(c => c.gradeStatus === "IN_PROGRESS").length}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-amber-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Pending Evaluation</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {data.terms.flatMap(t => t.courses).filter(c => c.gradeStatus === "PENDING_EVALUATION").length}
-              </p>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* Last Synced Info */}
-      {meta && (
-        <div className="text-sm text-gray-500 text-center">
-          Last synced: {new Date(meta.fetchedAt).toLocaleString()}
-          {meta.stale && " • Data may be outdated"}
-        </div>
-      )}
+      {/* Record footer summary */}
+      <Card>
+        <CardFooter className="flex-wrap gap-space-md py-space-md">
+          <div className="flex flex-wrap items-center gap-space-md text-label-md text-secondary">
+            <span>
+              Terms{" "}
+              <span className="font-tabular text-data-tabular font-semibold text-on-surface">
+                {terms.length}
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-outline-variant">
+              •
+            </span>
+            <span>
+              Courses{" "}
+              <span className="font-tabular text-data-tabular font-semibold text-on-surface">
+                {allCourses.length}
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-outline-variant">
+              •
+            </span>
+            <span>
+              Units completed{" "}
+              <span className="font-tabular text-data-tabular font-semibold text-on-surface">
+                {formatUnits(completedUnits)}
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-outline-variant">
+              •
+            </span>
+            <span>
+              Cumulative GWA{" "}
+              <span className="font-tabular text-data-tabular font-semibold text-primary">
+                {formatGwa(cumulativeGwa)}
+              </span>
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-space-xs">
+            <Badge variant="success" size="sm">
+              {gradedCount} graded
+            </Badge>
+            <Badge variant="info" size="sm">
+              {inProgressCount} in progress
+            </Badge>
+            <Badge variant="warning" size="sm">
+              {pendingCount} pending
+            </Badge>
+          </div>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
+

@@ -1,36 +1,239 @@
 "use client";
 
 import React from "react";
-import { clientApi } from "@/lib/api";
-import { GradesData, GradeRecord, GradeStatus } from "@/types/api";
 import {
-  GraduationCap,
   AlertCircle,
-  CheckCircle,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ClipboardList,
   Clock,
   ExternalLink,
+  GraduationCap,
+  ListOrdered,
   RefreshCw,
-  ChevronDown,
   Search,
-  Filter,
+  type LucideIcon,
 } from "lucide-react";
+import { clientApi } from "@/lib/api";
+import { cn } from "@/lib/cn";
+import { formatDate, formatUnits } from "@/lib/format";
+import { GradesData, GradeRecord, GradeStatus } from "@/types/api";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Spinner,
+  StaleBadge,
+  type BadgeVariant,
+  type Column,
+} from "@/components/ui";
 
-const GRADE_STATUS_CONFIG: Record<GradeStatus, { label: string; className: string; icon: React.ReactNode }> = {
-  GRADED: { label: "Graded", className: "bg-green-100 text-green-700", icon: <CheckCircle className="w-3.5 h-3.5" /> },
-  PENDING_EVALUATION: { label: "Pending Evaluation", className: "bg-amber-100 text-amber-700", icon: <Clock className="w-3.5 h-3.5" /> },
-  IN_PROGRESS: { label: "In Progress", className: "bg-blue-100 text-blue-700", icon: <AlertCircle className="w-3.5 h-3.5" /> },
+type GradesMeta = { semesterLabel: string; fetchedAt: string; stale: boolean };
+type GradesResponse = { data: GradesData; meta: GradesMeta };
+
+/** Badge tone + legend copy for every grade lifecycle state the API can return. */
+const GRADE_STATUS_CONFIG: Record<
+  GradeStatus,
+  { label: string; variant: BadgeVariant; description: string }
+> = {
+  GRADED: {
+    label: "Graded",
+    variant: "success",
+    description: "Final grade has been released by the faculty.",
+  },
+  PENDING_EVALUATION: {
+    label: "Pending evaluation",
+    variant: "warning",
+    description: "Complete the faculty evaluation to unlock this grade.",
+  },
+  IN_PROGRESS: {
+    label: "In progress",
+    variant: "info",
+    description: "The grading window is still open for this course.",
+  },
 };
+
+const STATUS_FILTER_OPTIONS: { value: GradeStatus | "ALL"; label: string }[] = [
+  { value: "ALL", label: "All statuses" },
+  { value: "GRADED", label: "Graded" },
+  { value: "PENDING_EVALUATION", label: "Pending evaluation" },
+  { value: "IN_PROGRESS", label: "In progress" },
+];
+
+const EMPTY_CELL = <span className="text-outline">—</span>;
+
+const SELECT_CLASSES =
+  "h-8 w-full appearance-none rounded-sm border border-outline-variant bg-surface-container-lowest pl-space-sm pr-8 text-label-md text-on-surface shadow-surface transition-colors hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary-container";
+
+const LINK_BUTTON_CLASSES =
+  "inline-flex items-center gap-1 rounded-sm border border-outline-variant bg-surface-container-lowest px-2 py-1 text-label-md font-medium text-primary shadow-surface transition-colors hover:bg-surface-container-low focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none";
+
+function GradeValue({ value, emphasise = false }: { value?: string; emphasise?: boolean }) {
+  if (!value) return EMPTY_CELL;
+  return (
+    <span
+      className={cn(
+        "inline-block rounded-sm px-1.5 py-0.5 font-mono text-data-tabular font-bold",
+        emphasise ? "bg-secondary-container text-primary" : "text-on-surface"
+      )}
+    >
+      {value}
+    </span>
+  );
+}
+
+function EvaluateLink({ href, label = "Evaluate" }: { href: string; label?: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_BUTTON_CLASSES}>
+      <ExternalLink aria-hidden="true" className="size-3.5" />
+      {label}
+    </a>
+  );
+}
+
+function MetricCard({
+  label,
+  hint,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  hint: string;
+  value: React.ReactNode;
+  icon: LucideIcon;
+}) {
+  return (
+    <Card padding="md" className="flex flex-col justify-between gap-space-sm">
+      <div className="flex items-start justify-between gap-space-sm">
+        <div className="min-w-0">
+          <p className="text-label-sm font-semibold tracking-wider text-secondary uppercase">
+            {label}
+          </p>
+          <p className="mt-0.5 text-body-sm text-on-surface-variant">{hint}</p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary-container text-primary"
+        >
+          <Icon className="size-4" />
+        </span>
+      </div>
+      <p className="font-display text-display leading-none text-primary">{value}</p>
+    </Card>
+  );
+}
+
+const COLUMNS: Column<GradeRecord>[] = [
+  {
+    key: "courseNumber",
+    header: "Subject Code",
+    className: "whitespace-nowrap",
+    render: (record) => (
+      <div className="flex items-center gap-space-xs">
+        <span aria-hidden="true" className="h-6 w-1.5 shrink-0 rounded-full bg-primary" />
+        <span className="flex flex-col leading-tight">
+          <span className="font-mono text-data-tabular font-bold text-primary">
+            {record.courseNumber}
+          </span>
+          <span className="font-mono text-data-code text-secondary">{record.classCode}</span>
+        </span>
+      </div>
+    ),
+  },
+  {
+    key: "units",
+    header: "Units",
+    align: "right",
+    numeric: true,
+    className: "whitespace-nowrap",
+    render: (record) => formatUnits(record.units),
+  },
+  {
+    key: "prelimGrade",
+    header: "Prelim",
+    align: "center",
+    numeric: true,
+    mobileHidden: true,
+    className: "hidden lg:table-cell",
+    headerClassName: "hidden lg:table-cell",
+    render: (record) => <GradeValue value={record.prelimGrade} />,
+  },
+  {
+    key: "midtermGrade",
+    header: "Midterm",
+    align: "center",
+    numeric: true,
+    render: (record) => <GradeValue value={record.midtermGrade} />,
+  },
+  {
+    key: "tentativeFinalGrade",
+    header: "Tentative Final",
+    align: "center",
+    numeric: true,
+    mobileHidden: true,
+    className: "hidden lg:table-cell",
+    headerClassName: "hidden lg:table-cell",
+    render: (record) => <GradeValue value={record.tentativeFinalGrade} />,
+  },
+  {
+    key: "finalGrade",
+    header: "Final Grade",
+    align: "center",
+    numeric: true,
+    render: (record) => <GradeValue value={record.finalGrade} emphasise />,
+  },
+  {
+    key: "gradeStatus",
+    header: "Status / Remarks",
+    className: "whitespace-nowrap",
+    render: (record) => {
+      const status = GRADE_STATUS_CONFIG[record.gradeStatus];
+      return (
+        <Badge variant={status.variant} size="sm" dot>
+          {status.label}
+        </Badge>
+      );
+    },
+  },
+  {
+    key: "weights",
+    header: "Weights",
+    mobileHidden: true,
+    className: "hidden xl:table-cell",
+    headerClassName: "hidden xl:table-cell",
+    render: (record) => (
+      <span className="text-body-sm text-on-surface-variant">{record.weights ?? "—"}</span>
+    ),
+  },
+  {
+    key: "actions",
+    header: <span className="sr-only">Actions</span>,
+    align: "right",
+    className: "whitespace-nowrap",
+    render: (record) =>
+      record.evaluationUrl ? <EvaluateLink href={record.evaluationUrl} /> : EMPTY_CELL,
+  },
+];
 
 export default function GradesPage() {
   const [data, setData] = React.useState<GradesData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
-  const [meta, setMeta] = React.useState<{ semesterLabel: string; fetchedAt: string; stale: boolean } | null>(null);
+  const [meta, setMeta] = React.useState<GradesMeta | null>(null);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<GradeStatus | "ALL">("ALL");
 
   React.useEffect(() => {
-    clientApi.get<{ data: GradesData; meta: { semesterLabel: string; fetchedAt: string; stale: boolean } }>("/grades")
+    clientApi.get<GradesResponse>("/grades")
       .then((res) => {
         setData(res.data);
         setMeta(res.meta);
@@ -46,17 +249,35 @@ export default function GradesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filteredRecords = data?.records.filter((record) => {
-    const matchesSearch = record.courseNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (record.weights?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
+  const records = data?.records ?? [];
+  const completionDeadline = data?.completionDeadline;
+
+  const normalisedSearch = searchTerm.trim().toLowerCase();
+  const filteredRecords = records.filter((record) => {
+    const matchesSearch =
+      normalisedSearch === "" ||
+      record.courseNumber.toLowerCase().includes(normalisedSearch) ||
+      record.classCode.toLowerCase().includes(normalisedSearch) ||
+      (record.weights?.toLowerCase().includes(normalisedSearch) ?? false);
     const matchesStatus = statusFilter === "ALL" || record.gradeStatus === statusFilter;
     return matchesSearch && matchesStatus;
-  }) ?? [];
+  });
+  const isFiltered = normalisedSearch !== "" || statusFilter !== "ALL";
+
+  const totalUnits = records.reduce(
+    (sum, record) => (Number.isFinite(record.units) ? sum + record.units : sum),
+    0
+  );
+  const gradedCount = records.filter((record) => record.gradeStatus === "GRADED").length;
+  const inProgressCount = records.filter((record) => record.gradeStatus === "IN_PROGRESS").length;
+  const pendingRecords = records.filter(
+    (record) => record.gradeStatus === "PENDING_EVALUATION"
+  );
 
   const handleRefresh = async () => {
     setLoading(true);
     try {
-      const res = await clientApi.get<{ data: GradesData; meta: { semesterLabel: string; fetchedAt: string; stale: boolean } }>("/grades");
+      const res = await clientApi.get<GradesResponse>("/grades");
       setData(res.data);
       setMeta(res.meta);
       setError(null);
@@ -76,237 +297,296 @@ export default function GradesPage() {
     }
   };
 
-  if (loading) {
+  const resetFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("ALL");
+  };
+
+  if (loading && !data) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
+      <div className="flex min-h-64 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest">
+        <Spinner size="lg" label="Loading grades" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-lg text-red-700">
-        <p>{error}</p>
-        <button onClick={() => window.location.reload()} className="mt-4 text-sm font-medium text-red-600 hover:underline">
-          Try again
-        </button>
-      </div>
-    );
-  }
-
-  if (!data || data.records.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <GraduationCap className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-500">No grades data available. Click "Sync" to fetch.</p>
+      <div className="flex flex-col gap-space-lg">
+        <PageHeader
+          eyebrow="Academic records"
+          title="Academic Grades & Assessment"
+          subtitle="Midterm and final evaluation reports for enrolled courses"
+        />
+        <Alert
+          variant="danger"
+          title="Grades could not be loaded"
+          action={
+            <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
+              Try again
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header with semester and refresh */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Grades</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {meta?.semesterLabel || "Current Semester"}
-            {meta?.stale && (
-              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
-                Stale data
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
+    <div className="flex flex-col gap-space-lg">
+      <PageHeader
+        eyebrow="Academic records"
+        title="Academic Grades & Assessment"
+        subtitle="Midterm and final evaluation reports for enrolled courses"
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleRefresh}
-            disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors disabled:opacity-50"
+            loading={loading}
+            leftIcon={<RefreshCw aria-hidden="true" className="size-4" />}
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
-          </button>
-        </div>
+            Refresh
+          </Button>
+        }
+      />
+
+      <StaleBadge meta={meta} className="-mt-space-sm" />
+
+      {completionDeadline ? (
+        <Alert
+          variant="warning"
+          title="Evaluation deadline"
+          action={
+            <Badge variant="warning" dot>
+              {formatDate(completionDeadline)}
+            </Badge>
+          }
+        >
+          Complete every faculty evaluation by {formatDate(completionDeadline)} to unlock grades that
+          are still pending.
+        </Alert>
+      ) : pendingRecords.length > 0 ? (
+        <Alert variant="info" title="Faculty evaluations required">
+          {pendingRecords.length} {pendingRecords.length === 1 ? "course is" : "courses are"} waiting
+          for a faculty evaluation before the final grade is released.
+        </Alert>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          label="Courses enrolled"
+          hint="Current semester load"
+          value={records.length}
+          icon={ClipboardList}
+        />
+        <MetricCard
+          label="Total units"
+          hint="Registered credit units"
+          value={<span className="font-tabular">{formatUnits(totalUnits)}</span>}
+          icon={BookOpen}
+        />
+        <MetricCard
+          label="Grades released"
+          hint="Final grades posted"
+          value={gradedCount}
+          icon={CheckCircle2}
+        />
+        <MetricCard
+          label="Awaiting evaluation"
+          hint={
+            inProgressCount > 0
+              ? `${inProgressCount} still in progress`
+              : "No evaluations outstanding"
+          }
+          value={pendingRecords.length}
+          icon={Clock}
+        />
       </div>
 
-      {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search courses..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-          />
-        </div>
-        <div className="relative">
-          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as GradeStatus | "ALL")}
-            className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none bg-white"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="GRADED">Graded</option>
-            <option value="PENDING_EVALUATION">Pending Evaluation</option>
-            <option value="IN_PROGRESS">In Progress</option>
-          </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-        </div>
-      </div>
-
-      {/* Grades Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                <th className="px-6 py-3">Course</th>
-                <th className="px-6 py-3 hidden md:table-cell">Status</th>
-                <th className="px-6 py-3 hidden lg:table-cell">Prelim</th>
-                <th className="px-6 py-3 hidden lg:table-cell">Midterm</th>
-                <th className="px-6 py-3 hidden lg:table-cell">Tentative Final</th>
-                <th className="px-6 py-3">Final Grade</th>
-                <th className="px-6 py-3 hidden xl:table-cell">Weights</th>
-                <th className="px-6 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {filteredRecords.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
-                    {searchTerm || statusFilter !== "ALL" ? "No matching grades found" : "No grades available"}
-                  </td>
-                </tr>
-              ) : (
-                filteredRecords.map((record: GradeRecord) => {
-                  const statusConfig = GRADE_STATUS_CONFIG[record.gradeStatus];
-                  return (
-                    <tr key={record.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <div className="font-medium text-gray-900">{record.courseNumber}</div>
-                        <div className="text-sm text-gray-500">{record.classCode}</div>
-                      </td>
-                      <td className="px-6 py-3 hidden md:table-cell">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusConfig.className}`}>
-                          {statusConfig.icon}
-                          {statusConfig.label}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3 hidden lg:table-cell text-gray-900">{record.prelimGrade ?? "—"}</td>
-                      <td className="px-6 py-3 hidden lg:table-cell text-gray-900">{record.midtermGrade ?? "—"}</td>
-                      <td className="px-6 py-3 hidden lg:table-cell text-gray-900">{record.tentativeFinalGrade ?? "—"}</td>
-                      <td className="px-6 py-3 font-medium text-gray-900">{record.finalGrade ?? "—"}</td>
-                      <td className="px-6 py-3 hidden xl:table-cell text-sm text-gray-500">{record.weights ?? "—"}</td>
-                      <td className="px-6 py-3 text-right">
-                        {record.gradeStatus === "PENDING_EVALUATION" && record.evaluationUrl && (
-                          <a
-                            href={record.evaluationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            Evaluate
-                          </a>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile Card View */}
-        <div className="md:hidden divide-y divide-gray-100 p-4">
-          {filteredRecords.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              {searchTerm || statusFilter !== "ALL" ? "No matching grades found" : "No grades available"}
-            </div>
-          ) : (
-            filteredRecords.map((record: GradeRecord) => {
-              const statusConfig = GRADE_STATUS_CONFIG[record.gradeStatus];
-              return (
-                <div key={record.id} className="py-4">
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <div>
-                      <h3 className="font-medium text-gray-900">{record.courseNumber}</h3>
-                      <p className="text-sm text-gray-500">{record.classCode}</p>
-                    </div>
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusConfig.className} shrink-0`}>
-                      {statusConfig.icon}
-                      {statusConfig.label}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <p className="text-gray-500">Prelim</p>
-                      <p className="font-medium text-gray-900">{record.prelimGrade ?? "—"}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500">Midterm</p>
-                      <p className="font-medium text-gray-900">{record.midtermGrade ?? "—"}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500">Tentative Final</p>
-                      <p className="font-medium text-gray-900">{record.tentativeFinalGrade ?? "—"}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500">Final Grade</p>
-                      <p className="font-medium text-gray-900">{record.finalGrade ?? "—"}</p>
-                    </div>
-                  </div>
-                  {record.weights && (
-                    <div className="mt-3 text-sm text-gray-500">
-                      <span className="font-medium">Weights:</span> {record.weights}
-                    </div>
-                  )}
-                  {record.gradeStatus === "PENDING_EVALUATION" && record.evaluationUrl && (
-                    <a
-                      href={record.evaluationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors w-full justify-center"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Evaluate Faculty
-                    </a>
-                  )}
+      <div className="grid grid-cols-1 gap-space-lg xl:grid-cols-12 xl:items-start">
+        <div className="flex flex-col gap-space-md xl:col-span-8">
+          <Card>
+            <CardHeader>
+              <div className="flex min-w-0 flex-wrap items-center gap-space-sm">
+                <ListOrdered aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <CardTitle>Course Assessment</CardTitle>
+                <Badge variant="neutral" size="sm">
+                  {records.length} {records.length === 1 ? "course" : "courses"}
+                </Badge>
+              </div>
+              <div className="flex w-full flex-wrap items-center gap-space-sm sm:w-auto">
+                <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-space-sm size-4 -translate-y-1/2 text-outline"
+                  />
+                  <input
+                    type="search"
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                    placeholder="Search subject or class code"
+                    aria-label="Search grades"
+                    className="h-8 w-full rounded-sm border border-outline-variant bg-surface-container-lowest pr-space-sm pl-8 text-body-sm text-on-surface shadow-surface transition-colors placeholder:text-outline focus:ring-2 focus:ring-primary-container focus:outline-none"
+                  />
                 </div>
-              );
-            })
-          )}
+                <div className="relative">
+                  <select
+                    value={statusFilter}
+                    onChange={(event) =>
+                      setStatusFilter(event.target.value as GradeStatus | "ALL")
+                    }
+                    aria-label="Filter by grade status"
+                    className={SELECT_CLASSES}
+                  >
+                    {STATUS_FILTER_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-space-xs size-4 -translate-y-1/2 text-secondary"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              <DataTable
+                columns={COLUMNS}
+                data={filteredRecords}
+                keyExtractor={(record) => record.id}
+                caption="Course assessment for the current semester"
+                className="rounded-none border-0"
+                emptyState={
+                  isFiltered ? (
+                    <EmptyState
+                      icon={Search}
+                      title="No matching courses"
+                      description="No course matches the current search and status filter."
+                      action={
+                        <Button variant="secondary" size="sm" onClick={resetFilters}>
+                          Clear filters
+                        </Button>
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={GraduationCap}
+                      title="No grades yet"
+                      description="Grades appear here once the current semester records are synced from the university portal."
+                      action={
+                        <Button variant="secondary" size="sm" onClick={handleRefresh}>
+                          Sync grades
+                        </Button>
+                      }
+                    />
+                  )
+                }
+              />
+            </CardContent>
+
+            <CardFooter>
+              <div className="flex flex-wrap items-center gap-space-md text-label-md text-secondary">
+                <span>
+                  Total units{" "}
+                  <span className="font-tabular text-data-tabular font-semibold text-on-surface">
+                    {formatUnits(totalUnits)}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="text-outline-variant">
+                  •
+                </span>
+                <span>
+                  Grades released{" "}
+                  <span className="font-tabular text-data-tabular font-semibold text-on-surface">
+                    {gradedCount} / {records.length}
+                  </span>
+                </span>
+              </div>
+              <span className="font-mono text-data-code text-secondary">
+                {isFiltered
+                  ? `${filteredRecords.length} of ${records.length} shown`
+                  : completionDeadline
+                    ? `Final grades posting closes ${formatDate(completionDeadline)}`
+                    : null}
+              </span>
+            </CardFooter>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-space-sm">
+                <AlertCircle aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <CardTitle>Status Legend</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-space-sm sm:grid-cols-3">
+              {(Object.keys(GRADE_STATUS_CONFIG) as GradeStatus[]).map((status) => {
+                const config = GRADE_STATUS_CONFIG[status];
+                return (
+                  <div
+                    key={status}
+                    className="flex flex-col gap-space-xs rounded-md bg-surface-container-low p-space-sm"
+                  >
+                    <Badge variant={config.variant} size="sm" dot>
+                      {config.label}
+                    </Badge>
+                    <p className="text-body-sm text-on-surface-variant">{config.description}</p>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="flex flex-col gap-space-md xl:col-span-4">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-space-sm">
+                <Clock aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <CardTitle>Evaluation Queue</CardTitle>
+              </div>
+              <Badge variant={pendingRecords.length > 0 ? "warning" : "neutral"} size="sm">
+                {pendingRecords.length}
+              </Badge>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-space-sm">
+              {pendingRecords.length === 0 ? (
+                <p className="text-body-sm text-on-surface-variant">
+                  Nothing is blocking a grade release right now.
+                </p>
+              ) : (
+                pendingRecords.map((record) => (
+                  <div
+                    key={record.id}
+                    className="flex flex-wrap items-center justify-between gap-space-sm rounded-md bg-surface-container-low px-space-sm py-space-xs"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-mono text-data-tabular font-semibold text-primary">
+                        {record.courseNumber}
+                      </span>
+                      <span className="block font-mono text-data-code text-secondary">
+                        {record.classCode}
+                      </span>
+                    </span>
+                    {record.evaluationUrl ? (
+                      <EvaluateLink href={record.evaluationUrl} label="Evaluate faculty" />
+                    ) : (
+                      <Badge variant="warning" size="sm">
+                        Pending
+                      </Badge>
+                    )}
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
-
-      {/* Completion Deadline Notice */}
-      {data.completionDeadline && (
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-medium text-blue-900">Evaluation Deadline</h3>
-              <p className="mt-1 text-sm text-blue-700">
-                Complete faculty evaluations by <strong>{new Date(data.completionDeadline).toLocaleDateString()}</strong> to unlock your grades.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Last Synced Info */}
-      {meta && (
-        <div className="text-sm text-gray-500 text-center">
-          Last synced: {new Date(meta.fetchedAt).toLocaleString()}
-          {meta.stale && " • Data may be outdated"}
-        </div>
-      )}
     </div>
   );
 }

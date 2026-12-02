@@ -98,41 +98,70 @@ public class HomeParser implements ModuleParser<DashboardData> {
         }
 
         String fullText = statusContainer.text().trim();
-        boolean isEnrolled = fullText.contains("CURRENTLY ENROLLED");
+
+        // The panel also carries the Dean's List table. Keeping it in the status
+        // sentence is what produced the "Status: - CURRENTLY ENROLLED ... Dean's
+        // List: Semester Course&Year Average Rank ..." wall of text on the
+        // dashboard. The rows are parsed separately by extractDeansList, so the
+        // status stops at the "Dean's List:" label.
+        int deanListIndex = fullText.toLowerCase(Locale.ENGLISH).indexOf("dean's list");
+        String statusText = deanListIndex > 0 ? fullText.substring(0, deanListIndex).trim() : fullText;
+
+        boolean isEnrolled = statusText.contains("CURRENTLY ENROLLED");
         String programYear = "";
 
-        Matcher m = Pattern.compile("(BSIT|BSCS|BSIS|BSIT)\\s*\\d").matcher(fullText);
+        Matcher m = Pattern.compile("(BSIT|BSCS|BSIS)\\s*\\d").matcher(statusText);
         if (m.find()) {
             programYear = m.group();
         }
 
-        return new StudentStatus(fullText, isEnrolled, programYear);
+        return new StudentStatus(statusText, isEnrolled, programYear);
     }
 
     private List<DeanListEntry> extractDeansList(Document document) {
         List<DeanListEntry> entries = new ArrayList<>();
 
-        // Dean's List table: look for table with headers Semester, Course&Year, Average, Rank
-        Elements tables = document.select("table");
-        for (Element table : tables) {
-            Elements headers = table.select("th");
-            if (headers.size() >= 4) {
-                String headerText = headers.text().toLowerCase();
-                if (headerText.contains("semester") && headerText.contains("average") && headerText.contains("rank")) {
-                    Elements rows = table.select("tbody tr");
-                    for (Element row : rows) {
-                        Elements cells = row.select("td");
-                        if (cells.size() >= 4) {
-                            String semester = cells.get(0).text().trim();
-                            String courseAndYear = cells.get(1).text().trim();
-                            String average = cells.get(2).text().trim();
-                            String rank = cells.get(3).text().trim();
-                            entries.add(new DeanListEntry(semester, courseAndYear, average, rank));
-                        }
-                    }
-                    break;
-                }
+        // Dean's List table: Semester | Course&Year | Average | Rank.
+        //
+        // The legacy markup does NOT use <th>: the header row is the first <tr> and its
+        // cells are plain <td><strong>Semester</strong></td>. Selecting "th" therefore
+        // never matched and the dashboard silently rendered "No Dean's List entries"
+        // while the rows sat inside status.rawText(). Read the first row as the header
+        // for both <th>- and <td>-styled tables, then skip it.
+        for (Element table : document.select("table")) {
+            Elements rows = table.select("tr");
+            if (rows.size() < 2) {
+                continue;
             }
+
+            // Require the row to be the table's OWN four-column header. An outer
+            // wrapper table (the status panel wraps this table in a <td>) also
+            // contains the text "Semester … Average … Rank" via its nested rows,
+            // and matching it produced one phantom entry plus the real five.
+            Elements headerCells = rows.get(0).select("th, td");
+            if (headerCells.size() != 4) {
+                continue;
+            }
+
+            String headerText = headerCells.text().toLowerCase(Locale.ENGLISH);
+            if (!(headerText.contains("semester")
+                    && headerText.contains("average")
+                    && headerText.contains("rank"))) {
+                continue;
+            }
+
+            for (int i = 1; i < rows.size(); i++) {
+                Elements cells = rows.get(i).select("td");
+                if (cells.size() < 4) {
+                    continue;
+                }
+                entries.add(new DeanListEntry(
+                        cells.get(0).text().trim(),
+                        cells.get(1).text().trim(),
+                        cells.get(2).text().trim(),
+                        cells.get(3).text().trim()));
+            }
+            break;
         }
 
         return entries;
@@ -140,14 +169,37 @@ public class HomeParser implements ModuleParser<DashboardData> {
 
     private List<Announcement> extractAnnouncements(Document document) {
         List<Announcement> announcements = new ArrayList<>();
-
-        // Announcements are in #dBGbody h4 + a pattern
-        Elements links = document.select("#dBGbody h4 + a");
         int order = 0;
+
+        // Announcements panel: each bulletin is an <h4> inside its own bordered
+        // <div>, with the "view link" anchor nested in a sibling <div>. The old
+        // `h4 + a` selector never matched that nesting, so every sync produced
+        // zero announcements even though the legacy page lists three.
+        for (Element heading : document.select("#dBGbody h4")) {
+            String title = heading.text().trim();
+            if (title.isEmpty()) {
+                continue;
+            }
+
+            Element container = heading.parent();
+            Element link = container != null ? container.selectFirst("a[href]") : null;
+            if (link == null) {
+                Element sibling = heading.nextElementSibling();
+                link = sibling != null ? sibling.selectFirst("a[href]") : null;
+            }
+
+            String href = link != null ? link.attr("href") : "";
+            if (announcements.stream().noneMatch(existing -> existing.title().equals(title))) {
+                announcements.add(new Announcement(title, href, order++));
+            }
+        }
+
+        // Fallback for a flat heading/anchor pairing (kept for older captures).
+        Elements links = document.select("#dBGbody h4 + a");
         for (Element link : links) {
             String title = link.text().trim();
             String href = link.attr("href");
-            if (!title.isEmpty()) {
+            if (!title.isEmpty() && announcements.stream().noneMatch(a -> a.title().equals(title))) {
                 announcements.add(new Announcement(title, href, order++));
             }
         }
