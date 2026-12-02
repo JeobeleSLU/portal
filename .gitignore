@@ -91,3 +91,5 @@ memory-bank/
 /reference/
 /package-lock.json
 /package.json
+# Added by code-review-graph
+.code-review-graph/
