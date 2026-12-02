@@ -63,12 +63,17 @@ pnpm-debug.log*
 *.bak
 *.tmp
 *.temp
+/frontend/lint-out.txt
+/backend/effective-native.xml
+/opencode.jsonc
 
 # Memory bank and agent files
 memory-bank/
 .clinerules/
 
 # Scraping scripts and fixtures (NEVER COMMIT - root level only)
+/*.py
+/clean-credentials.py
 /*.js
 /*.html
 /*.png

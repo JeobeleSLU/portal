@@ -117,8 +117,8 @@ async function loginToSLU() {
     
     if (usernameField && passwordField) {
       console.log('Filling login form...');
-      await usernameField.fill('2241615');
-      await passwordField.fill('QCZKUFE');
+      await usernameField.fill('STUDENT_ID');
+      await passwordField.fill('PASSWORD');
       
       await page.screenshot({ path: 'slu-portal-filled.png' });
       console.log('Screenshot saved: slu-portal-filled.png');

@@ -23,8 +23,8 @@ async function extractSLUData() {
     
     if (usernameField && passwordField) {
       console.log('Filling login form...');
-      await usernameField.fill('2241615');
-      await passwordField.fill('QCZKUFE');
+      await usernameField.fill('STUDENT_ID');
+      await passwordField.fill('PASSWORD');
       
       if (submitButton) {
         await submitButton.click();

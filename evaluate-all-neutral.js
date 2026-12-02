@@ -21,8 +21,8 @@ async function evaluateAll() {
   try {
     console.log('Logging in...');
     await page.goto('https://portal.slu.edu.ph', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.fill('input[type="text"]', '2241615');
-    await page.fill('input[type="password"]', 'QCZKUFE');
+    await page.fill('input[type="text"]', 'STUDENT_ID');
+    await page.fill('input[type="password"]', 'PASSWORD');
     await page.click('input[type="submit"]');
     await page.waitForURL('**/students/home**', { timeout: 30000 });
     console.log('Logged in\n');

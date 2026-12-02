@@ -18,8 +18,8 @@ async function extractMore() {
     const passwordField = await page.$('input[type="password"]');
     const submitButton = await page.$('input[type="submit"]');
     
-    await usernameField.fill('2241615');
-    await passwordField.fill('QCZKUFE');
+    await usernameField.fill('STUDENT_ID');
+    await passwordField.fill('PASSWORD');
     
     if (submitButton) await submitButton.click();
     else await passwordField.press('Enter');
