@@ -31,11 +31,24 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 <jsoup.version>1.18.1</jsoup.version>
 <mapstruct.version>1.6.3</mapstruct.version>
 <resilience4j.version>2.2.0</resilience4j.version>
-<springdoc.version>2.6.0</springdoc.version>
+<!-- springdoc 3.x is the Spring Framework 7 / Spring Boot 4 line. 2.x targets
+     Boot 3 and references org.springframework.data.util.TypeInformation, which
+     Spring Data 4 moved to org.springframework.data.core; that breaks Spring AOT
+     ("Failed to introspect Class
+     [org.springdoc.core.customizers.QuerydslPredicateOperationCustomizer]").
+     3.2.1 is built against spring-boot-starter-parent 4.2.0. -->
+<springdoc.version>3.2.1</springdoc.version>
 <testcontainers.version>1.19.8</testcontainers.version>
-<graalvm.version>24.1.0</graalvm.version>
-<native.maven.plugin.version>0.10.3</native.maven.plugin.version>
-<!-- flyway, mysql-connector-j, spring-session managed by Spring Boot BOM -->
+<!-- joda-time: not managed by the Spring Boot 4.2 BOM (it was in Boot 2/3).
+     It is required on the classpath for the GraalVM native build: Hibernate
+     Validator's reachability metadata registers its Joda-aware temporal
+     validators (PastValidatorForReadablePartial, FutureValidatorForReadableInstant,
+     ...) whenever ValidatorImpl is reachable. Those classes reference
+     org.joda.time types, so without joda-time native-image aborts with
+     "Type not found during analysis: ...PastValidatorForReadablePartial".
+     Version matches the one Hibernate Validator 9.1.6 pins in its own parent POM. -->
+<joda-time.version>2.14.4</joda-time.version>
+<!-- flyway, mysql-connector-j, spring-session, native-build-tools managed by Spring Boot BOM -->
 </properties>
 <dependencies>
 <!-- Spring Boot Starters -->
@@ -76,6 +89,15 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 <artifactId>spring-boot-devtools</artifactId>
 <scope>runtime</scope>
 <optional>true</optional>
+</dependency>
+
+<!-- Native image support -->
+<!-- Optional dependency of Hibernate Validator that its reachability metadata
+     references unconditionally; see the joda-time.version property for details. -->
+<dependency>
+<groupId>joda-time</groupId>
+<artifactId>joda-time</artifactId>
+<version>${joda-time.version}</version>
 </dependency>
 
 <!-- Database -->
@@ -206,6 +228,25 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 <plugin>
 <groupId>org.springframework.boot</groupId>
 <artifactId>spring-boot-maven-plugin</artifactId>
+<executions>
+<!-- Spring AOT must run before native-image. Without it native-image only
+     sees third-party reachability metadata plus Spring's pre-built hints, so
+     classes Spring looks up reflectively / via spring.factories are missing
+     from the image. That surfaced at runtime as
+     "org.springframework.boot.web.context.WebMvcWebApplicationTypeDeducer
+     not in image" during web application type deduction, because that type is
+     only registered by the AOT-generated
+     WebMvcWebApplicationTypeDeducerRuntimeHints.
+     This mirrors the execution Spring Boot's `native` profile binds, declared
+     here unconditionally so `mvn package` (and Dockerfile.native) can never
+     silently produce an AOT-less build. -->
+<execution>
+<id>process-aot</id>
+<goals>
+<goal>process-aot</goal>
+</goals>
+</execution>
+</executions>
 <configuration>
 <excludes>
 <exclude>
@@ -249,10 +290,14 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 </configuration>
 </plugin>
 <!-- GraalVM Native Image Plugin -->
+<!-- NOTE: run native builds without spring-boot:repackage
+     (e.g. `mvn -Dspring-boot.repackage.skip=true package`). `repackage`
+     replaces target/*.jar with a fat jar whose classes live under BOOT-INF/,
+     which native-image cannot resolve the main class from. Dockerfile.native
+     sets that flag. -->
 <plugin>
 <groupId>org.graalvm.buildtools</groupId>
 <artifactId>native-maven-plugin</artifactId>
-<version>${native.maven.plugin.version}</version>
 <extensions>true</extensions>
 <executions>
 <execution>
@@ -264,24 +309,37 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 <configuration>
 <mainClass>com.bitlag.portal.PortalApplication</mainClass>
 <buildArgs>
-<arg>--enable-https</arg>
-<arg>--enable-all-security-services</arg>
+<!-- The enable-https and enable-all-security-services flags were dropped:
+     both are implicit defaults since GraalVM 21 and the options no longer
+     exist in GraalVM for JDK 25 (HTTPS and security services are always on). -->
 <arg>-H:+ReportExceptionStackTraces</arg>
 <arg>-H:+AddAllCharsets</arg>
-<arg>--initialize-at-build-time=org.slf4j</arg>
-<arg>--initialize-at-build-time=org.springframework</arg>
-<arg>--initialize-at-build-time=org.springframework.boot</arg>
-<arg>--initialize-at-build-time=org.hibernate</arg>
-<arg>--initialize-at-build-time=com.mysql.cj</arg>
+<!-- Broad "initialize-at-build-time" flags (double-dash option form) for org.slf4j / org.springframework /
+org.springframework.boot were removed: they force unrelated library static
+initializers to run inside native-image, which produces a cascade of failures
+(logback objects in the image heap, "Class initialization of
+org.springframework.core.io.VfsUtils failed", ...). Spring Boot's AOT-generated
+configuration and the libraries' own reachability metadata already register what
+must be initialized at build time; everything else stays at the safe default of
+run-time initialization. -->
+<!-- Hibernate and the MySQL driver are deliberately NOT forced into build-time
+initialization: their static initializers log through SLF4J/Logback
+("HHH000001: Hibernate ORM core version ..."), which bakes runtime-initialized
+logback objects (ch.qos.logback.core.status.InfoStatus, LoggerContext, ...)
+into the image heap and fails native-image analysis with "An object of type
+'ch.qos.logback.core.status.InfoStatus' was found in the image heap".
+Leaving them at the runtime-initialization default keeps logback state out of
+the image heap and matches what Spring AOT expects. -->
+
 <arg>--initialize-at-run-time=org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder</arg>
 <arg>--initialize-at-run-time=org.springframework.security.crypto.password.Pbkdf2PasswordEncoder</arg>
 <arg>--initialize-at-run-time=org.springframework.security.crypto.scrypt.SCryptPasswordEncoder</arg>
 <arg>--initialize-at-run-time=org.springframework.security.crypto.argon2.Argon2PasswordEncoder</arg>
-<arg>-H:ReflectionConfigurationFiles=${project.basedir}/src/main/resources/META-INF/native-image/reflect-config.json</arg>
-<arg>-H:JNIConfigurationFiles=${project.basedir}/src/main/resources/META-INF/native-image/jni-config.json</arg>
-<arg>-H:SerializationConfigurationFiles=${project.basedir}/src/main/resources/META-INF/native-image/serialization-config.json</arg>
-<arg>-H:ResourceConfigurationFiles=${project.basedir}/src/main/resources/META-INF/native-image/resource-config.json</arg>
-<arg>-H:DynamicProxyConfigurationFiles=${project.basedir}/src/main/resources/META-INF/native-image/proxy-config.json</arg>
+<!-- The reflect/jni/serialization/resource/proxy JSON files live in
+src/main/resources/META-INF/native-image, so native-image discovers them
+automatically. Passing them via -H:*ConfigurationFiles is redundant and marked
+experimental (a future GraalVM release will require
+-H:+UnlockExperimentalVMOptions for them), which produced warnings on every build. -->
 </buildArgs>
 <imageName>${project.artifactId}</imageName>
 </configuration>

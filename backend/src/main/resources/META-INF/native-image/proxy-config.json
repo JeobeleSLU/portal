@@ -1,54 +1,14 @@
 [
-  {
-    "interfaces": ["org.springframework.web.client.RestClient"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.web.client.RestClient$RequestHeadersUriSpec"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.web.client.RestClient$RequestBodyUriSpec"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.web.client.RestClient$ResponseSpec"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.web.cors.CorsConfigurationSource"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.security.web.SecurityFilterChain"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.security.web.authentication.AuthenticationManager"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.security.core.userdetails.UserDetailsService"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.session.SessionRepository"],
-    "methods": []
-  },
-  {
-    "interfaces": ["org.springframework.session.FindByIndexNameSessionRepository"],
-    "methods": []
-  },
-  {
-    "interfaces": ["jakarta.servlet.Filter"],
-    "methods": []
-  },
-  {
-    "interfaces": ["jakarta.servlet.FilterChain"],
-    "methods": []
-  },
-  {
-    "interfaces": ["io.swagger.v3.oas.models.OpenAPI"],
-    "methods": []
-  }
+  ["org.springframework.web.client.RestClient"],
+  ["org.springframework.web.client.RestClient$RequestHeadersUriSpec"],
+  ["org.springframework.web.client.RestClient$RequestBodyUriSpec"],
+  ["org.springframework.web.client.RestClient$ResponseSpec"],
+  ["org.springframework.web.cors.CorsConfigurationSource"],
+  ["org.springframework.security.web.SecurityFilterChain"],
+  ["org.springframework.security.authentication.AuthenticationManager"],
+  ["org.springframework.security.core.userdetails.UserDetailsService"],
+  ["org.springframework.session.SessionRepository"],
+  ["org.springframework.session.FindByIndexNameSessionRepository"],
+  ["jakarta.servlet.Filter"],
+  ["jakarta.servlet.FilterChain"]
 ]

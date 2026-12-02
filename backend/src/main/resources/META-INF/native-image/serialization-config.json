@@ -1,15 +1,15 @@
 [
-  "com.bitlag.portal.config.LegacyPortalProperties",
-  "com.bitlag.portal.config.LegacyPortalProperties$Legacy",
-  "com.bitlag.portal.config.LegacyPortalProperties$Modules",
-  "com.bitlag.portal.config.LegacyPortalProperties$ModuleFlag",
-  "com.bitlag.portal.integration.legacy.client.LegacyHttpClient$LoginForm",
-  "com.bitlag.portal.integration.legacy.client.LegacyHttpClient$UserCookieJar",
-  "org.springframework.http.ProblemDetail",
-  "java.time.Instant",
-  "java.time.Duration",
-  "java.util.HashMap",
-  "java.util.LinkedHashMap",
-  "java.util.ArrayList",
-  "java.net.URI"
+  { "name": "com.bitlag.portal.config.LegacyPortalProperties" },
+  { "name": "com.bitlag.portal.config.LegacyPortalProperties$Legacy" },
+  { "name": "com.bitlag.portal.config.LegacyPortalProperties$Modules" },
+  { "name": "com.bitlag.portal.config.LegacyPortalProperties$ModuleFlag" },
+  { "name": "com.bitlag.portal.integration.legacy.client.LegacyHttpClient$LoginForm" },
+  { "name": "com.bitlag.portal.integration.legacy.client.LegacyHttpClient$UserCookieJar" },
+  { "name": "org.springframework.http.ProblemDetail" },
+  { "name": "java.time.Instant" },
+  { "name": "java.time.Duration" },
+  { "name": "java.util.HashMap" },
+  { "name": "java.util.LinkedHashMap" },
+  { "name": "java.util.ArrayList" },
+  { "name": "java.net.URI" }
 ]

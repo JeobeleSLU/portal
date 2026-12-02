@@ -4,6 +4,13 @@
 /frontend/.next
 /frontend/out
 /frontend/dist
+/frontend/tsconfig.tsbuildinfo
+/frontend/.turbo
+
+# Test artifacts (Playwright)
+/frontend/test-results
+/frontend/playwright-report
+/frontend/.playwright
 
 # Dependencies
 /node_modules
@@ -60,3 +67,27 @@ pnpm-debug.log*
 # Memory bank and agent files
 memory-bank/
 .clinerules/
+
+# Scraping scripts and fixtures (NEVER COMMIT - root level only)
+/*.js
+/*.html
+/*.png
+/slu-*.html
+/slu-*.png
+/grades-table*.html
+/auto-evaluate-*.js
+/check-*-evals.js
+/check-eval-*.js
+/click-*-eval*.js
+/debug-*-eval*.js
+/debug-grades-*.js
+/eval-*.js
+/evaluate-*.js
+/extract-*.js
+/get-final-grades.js
+/login-slu.js
+/quick-*.js
+/simple-*.js
+/reference/
+/package-lock.json
+/package.json

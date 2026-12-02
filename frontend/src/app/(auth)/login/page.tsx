@@ -1,14 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { clientApi } from "@/lib/api";
 import { LoginRequest } from "@/types/api";
 
 /**
- * Login page - Client Component for form handling
+ * Login page - Client Component for form handling.
+ *
+ * `useSearchParams()` requires a Suspense boundary during prerendering,
+ * so the form lives in `LoginForm` and the page wraps it.
  */
 export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/dashboard";

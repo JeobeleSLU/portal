@@ -78,6 +78,13 @@ spring:
         path: ${SERVER_SERVLET_SESSION_COOKIE_PATH:/}
         max-age: ${SERVER_SERVLET_SESSION_COOKIE_MAX_AGE:1800}
 
+  # ---------------------------------------------------------------------------
+  # Security
+  # ---------------------------------------------------------------------------
+  security:
+    csrf:
+      ignoring-ant-matchers: ${SPRING_SECURITY_CSRF_IGNORING_ANT_MATCHERS:/api/auth/**}
+
 # =============================================================================
 # Server
 # =============================================================================
@@ -104,14 +111,6 @@ portal:
       enabled: ${PORTAL_MODULES_SCHEDULE_ENABLED:false}
     soa:
       enabled: ${PORTAL_MODULES_SOA_ENABLED:false}
-
-# =============================================================================
-# Security
-# =============================================================================
-spring:
-  security:
-    csrf:
-      ignoring-ant-matchers: ${SPRING_SECURITY_CSRF_IGNORING_ANT_MATCHERS:/api/auth/**}
 
 # =============================================================================
 # Actuator

@@ -1,0 +1,75 @@
+# syntax=docker/dockerfile:1
+# =============================================================================
+# GraalVM Native Image build (Linux)
+# -----------------------------------------------------------------------------
+# native-image needs a host C toolchain. On Windows that means MSVC from
+# Visual Studio Build Tools; building inside Linux keeps that requirement
+# inside the container and yields a standalone glibc-compatible executable.
+#
+#   docker build -f Dockerfile.native -t portal-native .
+#   docker run --rm -p 8080:8080 portal-native
+#
+# The JVM image used by docker-compose.yml stays in `Dockerfile`.
+# =============================================================================
+
+# --- Build stage -------------------------------------------------------------
+# GraalVM for JDK 25 matches what Spring Boot 4.2 / Spring Framework 7
+# native-image support targets. The JDK 21 image (21-ol9) reaches
+# native-image analysis but fails its class-initialization policy check
+# (ProvenSafeClassInitializationSupport.checkDelayedInitialization) because
+# library reachability metadata assumes the JDK 21/24 initialization model.
+FROM ghcr.io/graalvm/native-image-community:25-ol9 AS build
+
+# Reuse Maven from the official Maven image instead of downloading a wrapper.
+COPY --from=maven:3.9-eclipse-temurin-21 /usr/share/maven /usr/share/maven
+ENV MAVEN_HOME=/usr/share/maven
+ENV PATH=$MAVEN_HOME/bin:$PATH
+
+# Resolve JAVA_HOME from the JDK on PATH (the GraalVM JDK in this image) so
+# native-maven-plugin can locate native-image without hardcoding a path.
+RUN ln -sfn "$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")" /opt/graalvm-home
+ENV JAVA_HOME=/opt/graalvm-home
+
+WORKDIR /app
+
+# Copy the POM first so Maven downloads are cached across source-only changes.
+COPY pom.xml ./
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -q dependency:go-offline || true
+
+COPY src ./src
+
+# `package` compiles, runs Spring AOT and then native-image (bound to the
+# package phase in pom.xml), producing the executable `target/portal`.
+#
+# `-Pnative` activates spring-boot-starter-parent's `native` profile. It is not
+# optional: that profile is what adds
+#   * `<exclusions>` for spring-boot-devtools on native-maven-plugin, and
+#   * the `add-reachability-metadata` execution of spring-boot-maven-plugin.
+# Without the devtools exclusion the devtools jar stays on the native-image
+# classpath, so its META-INF/spring.factories entry is baked into the image and
+# startup dies with
+#   "Unable to instantiate factory class
+#    [org.springframework.boot.devtools.restart.RestartScopeInitializer]"
+# (the resource is captured, the class is not). Without
+# `add-reachability-metadata` third-party libraries get no GraalVM metadata.
+#
+# `spring-boot.repackage.skip=true` is required: repackage rewrites
+# target/*.jar into a Spring Boot fat jar (classes under BOOT-INF/), and
+# native-image then cannot resolve the main class from it
+# ("Main entry point class ... neither found on modulepath"). The thin jar
+# plus the resolved dependency classpath is what native-image needs.
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -Pnative -DskipTests -Dspring-boot.repackage.skip=true package
+
+# --- Runtime stage -----------------------------------------------------------
+# No JRE: the native executable is self-contained. Numeric UID avoids
+# installing shadow-utils into the minimal base image.
+FROM oraclelinux:9-slim
+
+WORKDIR /app
+COPY --from=build /app/target/portal /app/portal
+
+USER 10001
+EXPOSE 8080
+ENTRYPOINT ["/app/portal"]
