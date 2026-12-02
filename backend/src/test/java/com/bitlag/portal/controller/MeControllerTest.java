@@ -64,7 +64,7 @@ class MeControllerTest {
     void meReturnsSessionProjection() throws Exception {
         when(authService.currentMe(any())).thenReturn(new MeResponse(
                 "2023-12345",
-                "JEOBELE M. CEDEÑO",
+                "JUAN DELA CRUZ",
                 "BSIT 4",
                 "FIRST SEMESTER, 2026-2027",
                 List.of("dashboard", "grades", "attendance", "transcript", "curriculum")));
@@ -72,7 +72,7 @@ class MeControllerTest {
         mockMvc.perform(get("/api/me").with(user("student").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idNumber").value("2023-12345"))
-                .andExpect(jsonPath("$.name").value("JEOBELE M. CEDEÑO"))
+                .andExpect(jsonPath("$.name").value("JUAN DELA CRUZ"))
                 .andExpect(jsonPath("$.program").value("BSIT 4"))
                 .andExpect(jsonPath("$.semesterLabel").value("FIRST SEMESTER, 2026-2027"))
                 .andExpect(jsonPath("$.capabilities.length()").value(5));

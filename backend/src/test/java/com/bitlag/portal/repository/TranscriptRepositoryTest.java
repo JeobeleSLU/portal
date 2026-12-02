@@ -46,7 +46,7 @@ class TranscriptRepositoryTest {
     void setUp() {
         student = studentRepository.save(Student.builder()
                 .idNumber("2023-12345")
-                .fullName("JEOBELE M. CEDEÑO")
+                .fullName("JUAN DELA CRUZ")
                 .program("BSIT 4")
                 .build());
 

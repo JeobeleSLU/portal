@@ -1,0 +1,16 @@
+# Build output — including native-image artifacts, which are very large
+target/
+
+# Local logs
+*.log
+
+# Local Maven wrapper (the container reuses a real Maven install)
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDE / OS noise
+.idea/
+.vscode/
+*.iml
+.DS_Store

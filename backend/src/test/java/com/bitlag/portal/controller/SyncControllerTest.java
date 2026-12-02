@@ -59,7 +59,7 @@ class SyncControllerTest {
         when(currentStudentService.requireCurrentStudent()).thenReturn(Student.builder()
                 .id(1L)
                 .idNumber("2023-12345")
-                .fullName("JEOBELE M. CEDEÑO")
+                .fullName("JUAN DELA CRUZ")
                 .build());
     }
 

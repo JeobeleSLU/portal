@@ -30,7 +30,7 @@ class HomeParserTest extends AbstractParserTest {
 
         // Student info
         assertNotNull(data.studentName());
-        assertTrue(data.studentName().contains("JEOBELE"));
+        assertTrue(data.studentName().contains("JUAN"));
 
         // Status
         assertNotNull(data.status());

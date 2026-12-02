@@ -88,7 +88,7 @@ class MySqlSchemaValidationIT {
     void entityModelValidatesAgainstFlywaySchema() {
         Student saved = studentRepository.save(Student.builder()
                 .idNumber("2023-12345")
-                .fullName("JEOBELE M. CEDEÑO")
+                .fullName("JUAN DELA CRUZ")
                 .program("BSIT 4")
                 .curriculumTerm("FIRST SEMESTER, 2018-2019")
                 .build());

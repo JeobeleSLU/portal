@@ -288,7 +288,7 @@ class SyncServiceTest {
                 .isEqualTo(com.bitlag.portal.entity.GradeStatus.IN_PROGRESS);
 
         // --- student profile refreshed from the dashboard ---
-        assertThat(student.getFullName()).isEqualTo("JEOBELE M. CEDEÑO");
+        assertThat(student.getFullName()).isEqualTo("JUAN DELA CRUZ");
         assertThat(student.getCurriculumTerm()).isEqualTo(SEMESTER);
         assertThat(syncService.isSyncing(STUDENT_ID)).isFalse();
     }
@@ -378,7 +378,7 @@ class SyncServiceTest {
 
     private static DashboardData dashboardData() {
         return new DashboardData(
-                "JEOBELE M. CEDEÑO",
+                "JUAN DELA CRUZ",
                 "9659",
                 "BSIT 4",
                 SEMESTER,

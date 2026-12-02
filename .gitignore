@@ -67,11 +67,34 @@ pnpm-debug.log*
 /backend/effective-native.xml
 /opencode.jsonc
 
-# Memory bank and agent files
+# Memory bank (kept local only)
 memory-bank/
-.clinerules/
 
-# Scraping scripts and fixtures (NEVER COMMIT - root level only)
+# AI assistant / agent tooling (never commit)
+.claude/
+.clinerules
+.clinerules-backup/
+.codebuddy/
+.cursorrules
+.gemini/
+.kiro/
+.mcp.json
+.qoder/
+.windsurfrules
+.aider*
+.continue/
+AGENTS.md
+CLAUDE.md
+CODEBUDDY.md
+GEMINI.md
+QODER.md
+/.github/instructions/
+
+# AI-generated design exports (Stitch)
+/portal-design/
+
+# Scraping scripts, raw portal captures and grade artefacts
+# (NEVER COMMIT - root level only; these hold PII, grades and faculty evaluations)
 /*.py
 /clean-credentials.py
 /*.js
@@ -79,7 +102,9 @@ memory-bank/
 /*.png
 /slu-*.html
 /slu-*.png
-/grades-table*.html
+/grades-table*
+/grade-*.html
+/eval-*.html
 /auto-evaluate-*.js
 /check-*-evals.js
 /check-eval-*.js
