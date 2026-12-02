@@ -1,0 +1,340 @@
+<!DOCTYPE html><html><head>
+    
+<meta charset="utf-8">
+<!-- Plugin Stylesheets first to ease overrides -->
+<link rel="stylesheet" type="text/css" href="../lib/plugins/colorpicker/colorpicker.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/plugins/fullcalendar/fullcalendar.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/plugins/fullcalendar/fullcalendar.print.css" media="print">
+
+<!-- Required Stylesheets -->
+<link rel="stylesheet" type="text/css" href="../lib/bootstrap/css/bootstrap.min.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/fonts/ptsans/stylesheet.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/fonts/icomoon/style.css" media="screen">
+
+<link rel="stylesheet" type="text/css" href="../lib/css/mws-style.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/icons/icol16.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/icons/icol32.css" media="screen">
+
+<!-- Demo Stylesheet -->
+<link rel="stylesheet" type="text/css" href="../lib/css/demo.css" media="screen">
+
+<!-- jQuery-UI Stylesheet -->
+<link rel="stylesheet" type="text/css" href="../lib/jui/css/jquery.ui.all.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/jui/jquery-ui.custom.css" media="screen">
+
+<!-- Theme Stylesheet -->
+<link rel="stylesheet" type="text/css" href="../lib/css/mws-theme.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/themer.css" media="screen"><link rel="shortcut icon" href="../lib/images/favicon.ico">
+<title>iSLU Student Portal</title>
+</head>
+<body onload="" oncontextmenu="return false;">
+   <div id="entirepageloader" style="width: 100%;height: 100%;background-color: #fff;position: absolute;z-index: 100000;opacity: .5; text-align:center; display:none;"><img id="loaderimg" src="../lib/images/default.gif" style="margin-top:25%;"></div>
+   <div id="mws-header" class="clearfix">
+    	<div id="mws-logo-container">
+        	<a href=""><div id="mws-logo-wrap">
+                    <img src="../lib/images/ico1.png">
+		</div></a>
+        </div>
+        <div id="mws-user-tools" class="clearfix">
+            <div id="mws-user-info" class="mws-inset">
+            	<div id="mws-user-photo">
+<img src="../lib/images/ungrdman.png" alt="User Photo">
+                </div>
+                <div id="mws-user-functions">
+                    <div id="mws-username">
+                        JEOBELE M. CEDEÑO
+                    </div>
+                    <ul>
+                        <li><a href="../logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="mws-wrapper">
+		<div id="mws-sidebar-stitch"></div>
+		<div id="mws-sidebar-bg"></div>
+        <div id="mws-sidebar">
+            <div id="mws-nav-collapse">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div id="mws-searchbox" class="mws-inset" style="text-align: center;">
+            	<l style="color: #fff;"><strong>FIRST SEMESTER, 2026-2027</strong></l>
+            </div>            <div id="mws-navigation">
+                <ul>
+<li><a href="../students/home" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-home"></i> Home</a></li>
+<li class="active"><a href="../students/classsched" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-table"></i> Schedule</a></li>
+<li><a href="../students/attendance" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-pushpin"></i> Attendance</a></li>
+<li><a href="../students/soa" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-calculate"></i> Statement of Accounts</a></li>
+<li><a href="../students/grades" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-stats-up"></i> Grades</a></li>
+<li><a href="../students/evaluation" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-edit"></i> Evaluation of Faculty</a></li>
+<li><a href="../students/transcript" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-th-list"></i> Transcript of Records</a></li>
+<li><a href="../students/checklist" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-ok-sign"></i> Curriculum Checklist</a></li>
+<li><a href="../students/medical" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-google-plus"></i> Medical Record</a></li>
+<li><a href="../students/profile" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-business-card"></i> Personal Details</a></li>
+<li><a href="../searchjournalperiodical" target="_blank"><i class="icon-book"></i> Journal/Periodical</a></li><li><a href="../students/about" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-info-sign"></i> Downloadables /<br>About iSLU</a></li>
+                </ul>
+            </div>
+        </div>
+        <div id="mws-container" class="clearfix">
+            <div class="container">
+<style>.fc-day-today {background: #FFF !important;border: none !important;} </style><div class="mws-panel grid_8">
+                	<div class="mws-panel-header">
+                    	<span><i class="icon-table"></i> Class Schedule (null, null)</span>
+                    </div>
+                    <div class="mws-panel-body no-padding">
+<table class="mws-table">
+<thead>
+                                <tr>
+                                    <th>Class Code</th>
+                                    <th>Course Number</th>
+                                    <th>Course Description</th>
+                                    <th>Units</th>
+                                    <th>Schedule</th>
+                                    <th>Days</th>
+                                    <th>Room</th>
+                                </tr>
+                            </thead><tbody><tr>
+<td>9659</td>
+<td>IT 411</td>
+<td>IT PROJECT 2</td>
+<td>3</td>
+<td>0530 - 0630 PM</td>
+<td>TTHS</td>
+<td>ONLINE</td>
+</tr>
+<tr>
+<td>9660</td>
+<td>IT 412</td>
+<td>IT RESOURCE MANAGEMENT</td>
+<td>3</td>
+<td>1230 - 0130 PM</td>
+<td>MWF</td>
+<td>D511</td>
+</tr>
+<tr>
+<td>9661</td>
+<td>FOR LANG 1</td>
+<td>FOREIGN LANGUAGE 1</td>
+<td>3</td>
+<td>1130 - 1230 PM</td>
+<td>TTHS</td>
+<td>D412</td>
+</tr>
+<tr>
+<td>9662</td>
+<td>ITE 14</td>
+<td>UX CONCEPTS AND DESIGN</td>
+<td>3</td>
+<td>0130 - 0230 PM</td>
+<td>MWF</td>
+<td>D507</td>
+</tr>
+<tr>
+<td>9663</td>
+<td>ITE 30</td>
+<td>INFORMATION TECHNOLOGY CERTIFICATION REVIEW</td>
+<td>3</td>
+<td>0130 - 0230 PM</td>
+<td>TTHS</td>
+<td>D606</td>
+</tr>
+<tr>
+<td>9664</td>
+<td>CFE 106A</td>
+<td>EMBRACING THE CICM MISSION</td>
+<td>1.5</td>
+<td>0900 - 1030 AM</td>
+<td>TH</td>
+<td>ONLINE</td>
+</tr>
+<tr>
+<td> </td>
+<td> </td>
+<td> </td>
+<td><strong>16.5</strong></td>
+<td> </td>
+<td> </td>
+<td> </td>
+</tr>
+</tbody></table>
+<div style="padding-left: 20px; font-size: 16px;">BLOCK: <b>BSIT 4-4</b></div>                    </div>
+		</div><div class="mws-panel grid_8">
+                	<div class="mws-panel-header">
+                    	<span><i class="icon-calendar"></i> Weekly View</span>
+                    </div>
+                    <div class="mws-panel-body no-padding">
+<div id="mws-calendar" class="fc"><table class="fc-header" style="width:100%"><tbody><tr><td class="fc-header-left"></td><td class="fc-header-center"></td><td class="fc-header-right"></td></tr></tbody></table><div class="fc-content" style="position: relative; min-height: 1px;"><div class="fc-view fc-view-agendaWeek fc-agenda" style="position: relative;" unselectable="on"><table style="width:100%" class="fc-agenda-days fc-border-separate" cellspacing="0"><thead><tr class="fc-first fc-last"><th class="fc-agenda-axis fc-widget-header fc-first" style="width: 50px;">&nbsp;</th><th class="fc-sun fc-col0 fc-widget-header" style="width: 124px;">Sun</th><th class="fc-mon fc-col1 fc-widget-header" style="width: 123px;">Mon</th><th class="fc-tue fc-col2 fc-widget-header" style="width: 123px;">Tue</th><th class="fc-wed fc-col3 fc-widget-header" style="width: 123px;">Wed</th><th class="fc-thu fc-col4 fc-widget-header" style="width: 123px;">Thu</th><th class="fc-fri fc-col5 fc-widget-header" style="width: 123px;">Fri</th><th class="fc-sat fc-col6 fc-widget-header fc-last">Sat</th><th class="fc-agenda-gutter fc-widget-header fc-last" style="display: none;">&nbsp;</th></tr></thead><tbody><tr class="fc-first fc-last"><th class="fc-agenda-axis fc-widget-header fc-first">&nbsp;</th><td class="fc-sun fc-col0 fc-widget-content"><div style="height: 649px;"><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-mon fc-col1 fc-widget-content"><div><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-tue fc-col2 fc-widget-content fc-state-highlight fc-today"><div><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-wed fc-col3 fc-widget-content"><div><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-thu fc-col4 fc-widget-content"><div><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-fri fc-col5 fc-widget-content"><div><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-sat fc-col6 fc-widget-content fc-last"><div><div class="fc-day-content"><div style="position:relative">&nbsp;</div></div></div></td><td class="fc-agenda-gutter fc-widget-content fc-last" style="display: none;">&nbsp;</td></tr></tbody></table><div style="position: absolute; z-index: 2; left: 0px; width: 100%; top: 22px;"><div style="position:absolute;z-index:8;top:0;left:0"></div><table style="width:100%" class="fc-agenda-allday" cellspacing="0"><tbody><tr><th class="fc-widget-header fc-agenda-axis" style="width: 50px;">all-day</th><td class="fc-last"><div class="fc-day-content"><div style="position: relative; height: 0px;"></div></div></td><th class="fc-widget-header fc-agenda-gutter" style="display: none;">&nbsp;</th></tr></tbody></table><div class="fc-agenda-divider fc-widget-header"><div class="fc-agenda-divider-inner"></div></div><div style="position: absolute; width: 100%; overflow: hidden auto; height: 608px;"><div style="position:relative;width:100%;overflow:hidden"><div style="position:absolute;z-index:8;top:0;left:0"><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 230px; left: 187px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">12:30 - 1:30</div></div><div class="fc-event-content"><div class="fc-event-title">IT 412 (D511)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 272px; left: 187px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">1:30 - 2:30</div></div><div class="fc-event-content"><div class="fc-event-title">ITE 14 (D507)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 188px; left: 311px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">11:30 - 12:30</div></div><div class="fc-event-content"><div class="fc-event-title">FOR LANG 1 (D412)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 272px; left: 311px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">1:30 - 2:30</div></div><div class="fc-event-content"><div class="fc-event-title">ITE 30 (D606)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 440px; left: 311px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">5:30 - 6:30</div></div><div class="fc-event-content"><div class="fc-event-title">IT 411 (ONLINE)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 230px; left: 435px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">12:30 - 1:30</div></div><div class="fc-event-content"><div class="fc-event-title">IT 412 (D511)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 272px; left: 435px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">1:30 - 2:30</div></div><div class="fc-event-content"><div class="fc-event-title">ITE 14 (D507)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 83px; left: 559px; background-color: rgb(38, 74, 127); width: 111px; height: 61px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">9:00 - 10:30</div></div><div class="fc-event-content"><div class="fc-event-title">CFE 106A (ONLINE)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 188px; left: 559px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">11:30 - 12:30</div></div><div class="fc-event-content"><div class="fc-event-title">FOR LANG 1 (D412)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 272px; left: 559px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">1:30 - 2:30</div></div><div class="fc-event-content"><div class="fc-event-title">ITE 30 (D606)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 440px; left: 559px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">5:30 - 6:30</div></div><div class="fc-event-content"><div class="fc-event-title">IT 411 (ONLINE)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 230px; left: 683px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">12:30 - 1:30</div></div><div class="fc-event-content"><div class="fc-event-title">IT 412 (D511)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 272px; left: 683px; background-color: rgb(38, 74, 127); width: 111px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">1:30 - 2:30</div></div><div class="fc-event-content"><div class="fc-event-title">ITE 14 (D507)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 188px; left: 807px; background-color: rgb(38, 74, 127); width: 113.9px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">11:30 - 12:30</div></div><div class="fc-event-content"><div class="fc-event-title">FOR LANG 1 (D412)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 272px; left: 807px; background-color: rgb(38, 74, 127); width: 113.9px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">1:30 - 2:30</div></div><div class="fc-event-content"><div class="fc-event-title">ITE 30 (D606)</div></div><div class="fc-event-bg"></div></div></div><div class="fc-event fc-event-skin-1 fc-event-vert fc-corner-top fc-corner-bottom" style="position: absolute; z-index: 8; top: 440px; left: 807px; background-color: rgb(38, 74, 127); width: 113.9px; height: 40px;"><div class="fc-event-inner fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-head fc-event-skin-1" style="background-color:#264a7f"><div class="fc-event-time">5:30 - 6:30</div></div><div class="fc-event-content"><div class="fc-event-title">IT 411 (ONLINE)</div></div><div class="fc-event-bg"></div></div></div></div><table class="fc-agenda-slots" style="width:100%" cellspacing="0"><tbody><tr class="fc-slot0 "><th class="fc-agenda-axis fc-widget-header" style="width: 50px;">7am</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot1 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot2 "><th class="fc-agenda-axis fc-widget-header">8am</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot3 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot4 "><th class="fc-agenda-axis fc-widget-header">9am</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot5 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot6 "><th class="fc-agenda-axis fc-widget-header">10am</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot7 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot8 "><th class="fc-agenda-axis fc-widget-header">11am</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot9 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot10 "><th class="fc-agenda-axis fc-widget-header">12pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot11 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot12 "><th class="fc-agenda-axis fc-widget-header">1pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot13 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot14 "><th class="fc-agenda-axis fc-widget-header">2pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot15 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot16 "><th class="fc-agenda-axis fc-widget-header">3pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot17 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot18 "><th class="fc-agenda-axis fc-widget-header">4pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot19 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot20 "><th class="fc-agenda-axis fc-widget-header">5pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot21 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot22 "><th class="fc-agenda-axis fc-widget-header">6pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot23 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot24 "><th class="fc-agenda-axis fc-widget-header">7pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot25 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot26 "><th class="fc-agenda-axis fc-widget-header">8pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot27 fc-minor"><th class="fc-agenda-axis fc-widget-header">&nbsp;</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr><tr class="fc-slot28 "><th class="fc-agenda-axis fc-widget-header">9pm</th><td class="fc-widget-content"><div style="position:relative">&nbsp;</div></td></tr></tbody></table></div></div></div></div></div></div>                    </div>
+		</div>
+            </div>
+            <div id="mws-footer">
+                Copyright © <script>document.write(new Date().getFullYear())</script>2026 <strong>Saint Louis University Inc.</strong> All rights reserved.
+            </div>
+        </div>
+    </div>
+    <script src="../lib/js/libs/jquery-1.8.3.min.js"></script>
+    <script src="../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="../lib/js/core/mws.js"></script>
+<script src="../lib/plugins/fullcalendar/fullcalendar.min_1.js"></script>
+<script>;(function( $, window, document, undefined ) {
+
+    $(document).ready(function() {
+
+        if( $.fn.fullCalendar ) {
+
+            var date = new Date();
+            var d = date.getDate();
+            var m = date.getMonth();
+            var y = 2016;
+
+
+            $("#mws-calendar").fullCalendar({
+                header: {
+                    left: '',
+                    center: '',
+                    right: ''
+                },
+                editable: false,
+                minTime: '07:00:00',
+                maxTime: '21:30:00',
+                defaultView: 'agendaWeek',
+                columnFormat: 'ddd',
+                events: [{
+   title: "ITE 14 (D507)",
+   start: new Date(2026, 10, 30, 13, 30),
+   end: new Date(2026, 10, 30, 14, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "ITE 14 (D507)",
+   start: new Date(2026, 11, 02, 13, 30),
+   end: new Date(2026, 11, 02, 14, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "ITE 14 (D507)",
+   start: new Date(2026, 11, 04, 13, 30),
+   end: new Date(2026, 11, 04, 14, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "FOR LANG 1 (D412)",
+   start: new Date(2026, 11, 01, 11, 30),
+   end: new Date(2026, 11, 01, 12, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "FOR LANG 1 (D412)",
+   start: new Date(2026, 11, 03, 11, 30),
+   end: new Date(2026, 11, 03, 12, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "FOR LANG 1 (D412)",
+   start: new Date(2026, 11, 05, 11, 30),
+   end: new Date(2026, 11, 05, 12, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "IT 411 (ONLINE)",
+   start: new Date(2026, 11, 01, 17, 30),
+   end: new Date(2026, 11, 01, 18, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "IT 411 (ONLINE)",
+   start: new Date(2026, 11, 03, 17, 30),
+   end: new Date(2026, 11, 03, 18, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "IT 411 (ONLINE)",
+   start: new Date(2026, 11, 05, 17, 30),
+   end: new Date(2026, 11, 05, 18, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "IT 412 (D511)",
+   start: new Date(2026, 10, 30, 12, 30),
+   end: new Date(2026, 10, 30, 13, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "IT 412 (D511)",
+   start: new Date(2026, 11, 02, 12, 30),
+   end: new Date(2026, 11, 02, 13, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "IT 412 (D511)",
+   start: new Date(2026, 11, 04, 12, 30),
+   end: new Date(2026, 11, 04, 13, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "ITE 30 (D606)",
+   start: new Date(2026, 11, 01, 13, 30),
+   end: new Date(2026, 11, 01, 14, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "ITE 30 (D606)",
+   start: new Date(2026, 11, 03, 13, 30),
+   end: new Date(2026, 11, 03, 14, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "ITE 30 (D606)",
+   start: new Date(2026, 11, 05, 13, 30),
+   end: new Date(2026, 11, 05, 14, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+},{
+   title: "CFE 106A (ONLINE)",
+   start: new Date(2026, 11, 03, 9, 00),
+   end: new Date(2026, 11, 03, 10, 30),
+   allDay: false,
+   backgroundColor: '#264a7f'
+}], textColor: 'yellow'
+            });
+        }
+    });
+
+}) (jQuery, window, document);</script><script>
+document.addEventListener('keydown', function (event) {
+    if (event.key === "F12" || 
+        (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) || 
+        (event.ctrlKey && event.key === "U")) {
+        event.preventDefault();
+        return false;
+    }
+});
+</script><script>
+    let element = new Image();
+    Object.defineProperty(element, 'id', {
+        get: function () {
+            document.body.innerHTML = "<h1>Developer tools are not allowed!</h1>";
+        }
+    });
+    console.log(element);
+</script><script>
+        document.addEventListener("contextmenu", function(e){
+          e.preventDefault();
+        }, false);
+
+        document.onkeydown = function(e) {
+          // F12
+          if(e.keyCode == 123) return false;
+          // Ctrl+Shift+I
+          if(e.ctrlKey && e.shiftKey && e.keyCode == 73) return false;
+          // Ctrl+Shift+J
+          if(e.ctrlKey && e.shiftKey && e.keyCode == 74) return false;
+          // Ctrl+U
+          if(e.ctrlKey && e.keyCode == 85) return false;
+        }
+      </script>
+
+
+</body></html>

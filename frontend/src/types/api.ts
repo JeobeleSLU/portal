@@ -9,7 +9,7 @@ export interface ApiResponse<T> {
 
 export interface ResponseMeta {
   semesterLabel: string;
-  fetchedAt: string; // ISO 8601
+  fetchedAt: string | null; // ISO 8601; null when the snapshot has never been fetched
   stale: boolean;
 }
 
@@ -20,8 +20,26 @@ export interface MeResponse {
   idNumber: string;
   name: string;
   program?: string;
-  capabilities: string[]; // e.g., ["dashboard", "grades", "attendance", ...]
+  semesterLabel?: string;
+  capabilities: Capability[]; // e.g., ["dashboard", "grades", "attendance", ...]
 }
+
+/**
+ * Portal modules that can be gated by the backend feature flags.
+ */
+export type Capability =
+  | "dashboard"
+  | "grades"
+  | "attendance"
+  | "transcript"
+  | "curriculum"
+  | "schedule"
+  | "soa";
+
+export function hasCapability(me: MeResponse | null | undefined, capability: Capability): boolean {
+  return Boolean(me?.capabilities?.includes(capability));
+}
+
 
 /**
  * Login request/response
@@ -235,3 +253,78 @@ export interface ProblemDetail {
   path?: string;
   fieldErrors?: Record<string, string>;
 }
+
+/**
+ * RFC 7807 `type` values the backend emits (systemPatterns.md § 5).
+ */
+export type ProblemType =
+  | "LEGACY_SESSION_EXPIRED"
+  | "MODULE_NOT_AVAILABLE"
+  | "VALIDATION_ERROR"
+  | "UPSTREAM_UNAVAILABLE"
+  | "NOT_FOUND";
+
+/**
+ * Shape implemented by `ApiError`. Any error carrying an HTTP status and the
+ * parsed RFC 7807 body can be narrowed with the helpers below, which keeps
+ * error handling identical on the server (`api.server.ts`) and in the browser
+ * (`useApi`). Never branch on `err.message` strings.
+ */
+export interface ProblemDetailError extends Error {
+  status: number;
+  body: unknown;
+  problem: ProblemDetail | null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/**
+ * Normalises any RFC 7807 body into a fully-populated `ProblemDetail`.
+ * Returns `null` when the body is not an object at all.
+ */
+export function toProblemDetail(body: unknown): ProblemDetail | null {
+  if (!isRecord(body)) {
+    return null;
+  }
+
+  const status = typeof body.status === "number" ? body.status : 0;
+  const type = typeof body.type === "string" ? body.type : "UNKNOWN";
+  const title = typeof body.title === "string" ? body.title : "Request failed";
+  const detail =
+    typeof body.detail === "string" ? body.detail : typeof body.title === "string" ? body.title : "";
+
+  const problem: ProblemDetail = {
+    type,
+    title,
+    status,
+    detail,
+    instance: typeof body.instance === "string" ? body.instance : undefined,
+    timestamp: typeof body.timestamp === "string" ? body.timestamp : undefined,
+    path: typeof body.path === "string" ? body.path : undefined,
+  };
+
+  if (isRecord(body.fieldErrors)) {
+    problem.fieldErrors = Object.fromEntries(
+      Object.entries(body.fieldErrors).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string"
+      )
+    );
+  }
+
+  return problem;
+}
+
+export function isProblemDetailError(err: unknown): err is ProblemDetailError {
+  return (
+    err instanceof Error &&
+    typeof (err as { status?: unknown }).status === "number" &&
+    "body" in err
+  );
+}
+
+export function isProblemType(err: unknown, type: ProblemType): boolean {
+  return isProblemDetailError(err) && err.problem?.type === type;
+}
+

@@ -6,12 +6,8 @@ spring:
   application:
     name: portal-wrapper-test
 
-  # ---------------------------------------------------------------------------
-  # Security (Test - permissive)
-  # ---------------------------------------------------------------------------
-  security:
-    csrf:
-      ignoring-ant-matchers: "/api/auth/**"
+  # NOTE: no CSRF properties — `spring.security.csrf.*` is not a Boot property. The policy lives in
+  # SecurityConfig (`csrf.ignoringRequestMatchers("/api/**")`); see application.yml.
 
   # ---------------------------------------------------------------------------
   # DataSource (H2 In-Memory for Tests)
@@ -62,16 +58,11 @@ spring:
       max-age: 3600
 
   # ---------------------------------------------------------------------------
-  # Servlet Session Cookie
+  # Servlet Session Cookie — see application.yml: these MUST be under `server.`,
+  # not `spring.`. The name is inherited from application.yml (SESSION); the
+  # remaining values are pinned here so the cookie is transportable over plain
+  # HTTP in tests.
   # ---------------------------------------------------------------------------
-  servlet:
-    session:
-      cookie:
-        http-only: true
-        same-site: lax
-        secure: false
-        path: /
-        max-age: 1800
 
 # =============================================================================
 # Server
@@ -80,6 +71,11 @@ server:
   port: 8081
   servlet:
     context-path: /
+    session:
+      timeout: 30m
+      # The cookie block is deliberately NOT overridden here: the whole point of
+      # SessionCookieContractTest is to pin the properties declared in application.yml. Restating
+      # them in this profile made the test pass even when application.yml regressed.
 
 # =============================================================================
 # Portal Legacy Integration Properties (Test - mock/skip)
@@ -94,11 +90,25 @@ portal:
     max-retries: 0
     retry-backoff-ms: 1000
 
+  # ---------------------------------------------------------------------------
+  # Module feature flags (test)
+  #
+  # DELIBERATELY OFF HERE, unlike application.yml / application-dev.yml — and the divergence is
+  # intentional, not drift:
+  #
+  #   * the default of the test profile keeps the historical "flag off" contract tests meaningful
+  #     (ModuleControllerTest, SyncServiceTest) without weakening them;
+  #   * both values stay environment-overridable, so a local run can sanity-check the enabled
+  #     default:  PORTAL_MODULES_SCHEDULE_ENABLED=true PORTAL_MODULES_SOA_ENABLED=true .\mvnw.cmd test
+  #   * tests that need a specific state pin it explicitly with
+  #     @SpringBootTest(properties = "portal.modules.schedule.enabled=..."), which outranks this
+  #     file. See ModuleEndpointsFlagEnabledTest / ModuleEndpointsFlagDisabledTest.
+  # ---------------------------------------------------------------------------
   modules:
     schedule:
-      enabled: false
+      enabled: ${PORTAL_MODULES_SCHEDULE_ENABLED:false}
     soa:
-      enabled: false
+      enabled: ${PORTAL_MODULES_SOA_ENABLED:false}
 
 # =============================================================================
 # Actuator

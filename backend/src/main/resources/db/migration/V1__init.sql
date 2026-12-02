@@ -1,6 +1,20 @@
 -- =============================================================================
 -- V1__init.sql — Modern Student Portal Wrapper Initial Schema
 -- MySQL 8.0+ | utf8mb4 | InnoDB
+--
+-- NORMALIZATION NOTES (pre-production schema, edited in place — never shipped):
+--   * `dean_list_entry.rank` was renamed to `class_rank`. RANK is a reserved
+--     word in MySQL 8 (window function), so the column is now `class_rank`.
+--   * Every MySQL ENUM(...) column was replaced by VARCHAR(32) NOT NULL.
+--     The value sets stay enforced in Java by @Enumerated(EnumType.STRING)
+--     (GradeStatus, AttendanceType, SyncStatus), which keeps the schema
+--     portable and makes Hibernate `ddl-auto: validate` unambiguous.
+--       - grade_record.grade_status
+--       - attendance_record.attendance_type
+--       - transcript_course.grade_status
+--       - sync_run.status
+--   * sync_run.modules_synced: JSON -> VARCHAR(500) (comma-separated names).
+--   * sync_run.error_message: TEXT -> VARCHAR(1000).
 -- =============================================================================
 
 SET NAMES utf8mb4;
@@ -21,9 +35,9 @@ CREATE TABLE IF NOT EXISTS spring_session (
     CONSTRAINT spring_session_pk PRIMARY KEY (primary_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE UNIQUE INDEX IF NOT EXISTS spring_session_ix1 ON spring_session (session_id);
-CREATE INDEX IF NOT EXISTS spring_session_ix2 ON spring_session (expiry_time);
-CREATE INDEX IF NOT EXISTS spring_session_ix3 ON spring_session (principal_name);
+CREATE UNIQUE INDEX spring_session_ix1 ON spring_session (session_id);
+CREATE INDEX spring_session_ix2 ON spring_session (expiry_time);
+CREATE INDEX spring_session_ix3 ON spring_session (principal_name);
 
 CREATE TABLE IF NOT EXISTS spring_session_attributes (
     session_primary_id CHAR(36) NOT NULL,
@@ -67,7 +81,7 @@ CREATE TABLE IF NOT EXISTS announcement (
     CONSTRAINT announcement_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS announcement_idx_lookup ON announcement (student_id, semester_label, fetched_at);
+CREATE INDEX announcement_idx_lookup ON announcement (student_id, semester_label, fetched_at);
 
 CREATE TABLE IF NOT EXISTS dean_list_entry (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -77,12 +91,12 @@ CREATE TABLE IF NOT EXISTS dean_list_entry (
     semester VARCHAR(50) NOT NULL COMMENT 'e.g., FIRST SEMESTER, 2023-2024',
     course_and_year VARCHAR(50) NOT NULL COMMENT 'e.g., BSIT 1',
     average DECIMAL(10,5) NOT NULL,
-    rank VARCHAR(20) NOT NULL COMMENT 'e.g., 309.5',
+    class_rank VARCHAR(20) NOT NULL COMMENT 'e.g., 309.5 (RANK is reserved in MySQL 8)',
     CONSTRAINT dean_list_entry_pk PRIMARY KEY (id),
     CONSTRAINT dean_list_entry_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS dean_list_idx_lookup ON dean_list_entry (student_id, semester_label, fetched_at);
+CREATE INDEX dean_list_idx_lookup ON dean_list_entry (student_id, semester_label, fetched_at);
 
 CREATE TABLE IF NOT EXISTS student_status (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -96,7 +110,7 @@ CREATE TABLE IF NOT EXISTS student_status (
     CONSTRAINT student_status_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS student_status_idx_lookup ON student_status (student_id, semester_label, fetched_at);
+CREATE INDEX student_status_idx_lookup ON student_status (student_id, semester_label, fetched_at);
 
 -- Grades
 CREATE TABLE IF NOT EXISTS grade_record (
@@ -112,14 +126,14 @@ CREATE TABLE IF NOT EXISTS grade_record (
     tentative_final_grade VARCHAR(20),
     final_grade VARCHAR(20),
     weights VARCHAR(50),
-    grade_status ENUM('GRADED', 'PENDING_EVALUATION', 'IN_PROGRESS') NOT NULL DEFAULT 'GRADED',
+    grade_status VARCHAR(32) NOT NULL DEFAULT 'GRADED' COMMENT 'GradeStatus enum name',
     evaluation_url VARCHAR(500),
     completion_deadline DATE,
     CONSTRAINT grade_record_pk PRIMARY KEY (id),
     CONSTRAINT grade_record_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS grade_record_idx_lookup ON grade_record (student_id, semester_label, fetched_at);
+CREATE INDEX grade_record_idx_lookup ON grade_record (student_id, semester_label, fetched_at);
 
 -- Attendance
 CREATE TABLE IF NOT EXISTS attendance_record (
@@ -133,12 +147,12 @@ CREATE TABLE IF NOT EXISTS attendance_record (
     date_dropped DATE,
     date_claimed DATE,
     remarks TEXT,
-    attendance_type ENUM('ABSENT', 'LATE') NOT NULL,
+    attendance_type VARCHAR(32) NOT NULL COMMENT 'AttendanceType enum name',
     CONSTRAINT attendance_record_pk PRIMARY KEY (id),
     CONSTRAINT attendance_record_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS attendance_record_idx_lookup ON attendance_record (student_id, semester_label, fetched_at);
+CREATE INDEX attendance_record_idx_lookup ON attendance_record (student_id, semester_label, fetched_at);
 
 -- Transcript
 CREATE TABLE IF NOT EXISTS transcript_term (
@@ -152,7 +166,7 @@ CREATE TABLE IF NOT EXISTS transcript_term (
     CONSTRAINT transcript_term_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS transcript_term_idx_lookup ON transcript_term (student_id, semester_label, fetched_at);
+CREATE INDEX transcript_term_idx_lookup ON transcript_term (student_id, semester_label, fetched_at);
 
 CREATE TABLE IF NOT EXISTS transcript_course (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -164,13 +178,13 @@ CREATE TABLE IF NOT EXISTS transcript_course (
     descriptive_title VARCHAR(200) NOT NULL,
     grade VARCHAR(20),
     units DECIMAL(4,1) NOT NULL,
-    grade_status ENUM('GRADED', 'PENDING_EVALUATION', 'IN_PROGRESS') NOT NULL DEFAULT 'GRADED',
+    grade_status VARCHAR(32) NOT NULL DEFAULT 'GRADED' COMMENT 'GradeStatus enum name',
     CONSTRAINT transcript_course_pk PRIMARY KEY (id),
     CONSTRAINT transcript_course_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE,
     CONSTRAINT transcript_course_fk_term FOREIGN KEY (term_id) REFERENCES transcript_term(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS transcript_course_idx_lookup ON transcript_course (student_id, semester_label, fetched_at);
+CREATE INDEX transcript_course_idx_lookup ON transcript_course (student_id, semester_label, fetched_at);
 
 -- Curriculum
 CREATE TABLE IF NOT EXISTS curriculum_panel (
@@ -185,7 +199,7 @@ CREATE TABLE IF NOT EXISTS curriculum_panel (
     CONSTRAINT curriculum_panel_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS curriculum_panel_idx_lookup ON curriculum_panel (student_id, semester_label, fetched_at);
+CREATE INDEX curriculum_panel_idx_lookup ON curriculum_panel (student_id, semester_label, fetched_at);
 
 CREATE TABLE IF NOT EXISTS curriculum_term (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -200,7 +214,7 @@ CREATE TABLE IF NOT EXISTS curriculum_term (
     CONSTRAINT curriculum_term_fk_panel FOREIGN KEY (panel_id) REFERENCES curriculum_panel(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS curriculum_term_idx_lookup ON curriculum_term (student_id, semester_label, fetched_at);
+CREATE INDEX curriculum_term_idx_lookup ON curriculum_term (student_id, semester_label, fetched_at);
 
 CREATE TABLE IF NOT EXISTS curriculum_course (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -217,7 +231,7 @@ CREATE TABLE IF NOT EXISTS curriculum_course (
     CONSTRAINT curriculum_course_fk_term FOREIGN KEY (term_id) REFERENCES curriculum_term(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS curriculum_course_idx_lookup ON curriculum_course (student_id, semester_label, fetched_at);
+CREATE INDEX curriculum_course_idx_lookup ON curriculum_course (student_id, semester_label, fetched_at);
 
 -- Schedule (stub - feature flagged)
 CREATE TABLE IF NOT EXISTS schedule_entry (
@@ -236,7 +250,7 @@ CREATE TABLE IF NOT EXISTS schedule_entry (
     CONSTRAINT schedule_entry_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS schedule_entry_idx_lookup ON schedule_entry (student_id, semester_label, fetched_at);
+CREATE INDEX schedule_entry_idx_lookup ON schedule_entry (student_id, semester_label, fetched_at);
 
 -- Statement of Accounts (stub - feature flagged)
 CREATE TABLE IF NOT EXISTS soa_ledger (
@@ -251,7 +265,7 @@ CREATE TABLE IF NOT EXISTS soa_ledger (
     CONSTRAINT soa_ledger_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS soa_ledger_idx_lookup ON soa_ledger (student_id, semester_label, fetched_at);
+CREATE INDEX soa_ledger_idx_lookup ON soa_ledger (student_id, semester_label, fetched_at);
 
 CREATE TABLE IF NOT EXISTS soa_line_item (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -268,7 +282,7 @@ CREATE TABLE IF NOT EXISTS soa_line_item (
     CONSTRAINT soa_line_item_fk_ledger FOREIGN KEY (ledger_id) REFERENCES soa_ledger(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS soa_line_item_idx_lookup ON soa_line_item (student_id, semester_label, fetched_at);
+CREATE INDEX soa_line_item_idx_lookup ON soa_line_item (student_id, semester_label, fetched_at);
 
 -- Sync Run Audit
 CREATE TABLE IF NOT EXISTS sync_run (
@@ -277,13 +291,13 @@ CREATE TABLE IF NOT EXISTS sync_run (
     semester_label VARCHAR(100) NOT NULL,
     started_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     completed_at TIMESTAMP(6),
-    status ENUM('RUNNING', 'COMPLETED', 'FAILED') NOT NULL DEFAULT 'RUNNING',
-    modules_synced JSON COMMENT 'List of module names that were synced',
-    error_message TEXT,
+    status VARCHAR(32) NOT NULL DEFAULT 'RUNNING' COMMENT 'SyncStatus enum name',
+    modules_synced VARCHAR(500) COMMENT 'Comma-separated module names that were synced',
+    error_message VARCHAR(1000),
     CONSTRAINT sync_run_pk PRIMARY KEY (id),
     CONSTRAINT sync_run_fk_student FOREIGN KEY (student_id) REFERENCES student(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE INDEX IF NOT EXISTS sync_run_idx_student ON sync_run (student_id, started_at DESC);
+CREATE INDEX sync_run_idx_student ON sync_run (student_id, started_at DESC);
 
 SET FOREIGN_KEY_CHECKS = 1;

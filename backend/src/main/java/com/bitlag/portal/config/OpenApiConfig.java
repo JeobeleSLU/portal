@@ -35,8 +35,10 @@ public class OpenApiConfig {
                         .addSecuritySchemes("sessionCookie", new SecurityScheme()
                                 .type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.COOKIE)
-                                .name("SESSION")
-                                .description("Spring Session cookie (httpOnly, SameSite=Lax)"))
+                                .name(SecurityConfig.SESSION_COOKIE_NAME)
+                                .description("Portal session cookie (httpOnly, SameSite=Lax). "
+                                        + "Name is owned by SecurityConfig#SESSION_COOKIE_NAME and "
+                                        + "must match server.servlet.session.cookie.name."))
                 )
                 .addSecurityItem(new SecurityRequirement().addList("sessionCookie"));
     }

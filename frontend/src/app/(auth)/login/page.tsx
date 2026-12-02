@@ -28,7 +28,11 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/dashboard";
+  // Only same-origin, path-absolute targets are honoured. Without this, /login?redirect=https://evil
+  // hands a student who has just typed real university credentials straight to an attacker's page.
+  const requested = searchParams.get("redirect");
+  const redirect =
+    requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/dashboard";
 
   const [idNumber, setIdNumber] = useState("");
   const [password, setPassword] = useState("");

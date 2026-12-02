@@ -50,9 +50,16 @@ spring:
   # ---------------------------------------------------------------------------
   session:
     jdbc:
-      initialize-schema: ${SPRING_SESSION_JDBC_INITIALIZE_SCHEMA:always}
-      table-name: ${SPRING_SESSION_JDBC_TABLE_NAME:spring_session}
-      schema: ${SPRING_SESSION_JDBC_SCHEMA:public}
+      # Flyway owns the schema (V1__init.sql creates spring_session + spring_session_attributes),
+      # so Spring Session must not run its own CREATE TABLE script. `always` fails with
+      # "table already exists" now that session auto-configuration is actually active.
+      initialize-schema: ${SPRING_SESSION_JDBC_INITIALIZE_SCHEMA:never}
+      table-name: ${SPRING_SESSION_JDBC_TABLE_NAME:SPRING_SESSION}
+      # NOTE: no `schema:` property here. It previously defaulted to the Postgres-specific value
+      # "public", which MySQL does not have and which broke the H2 test profile. Spring Session
+      # resolves the schema from the JDBC connection instead.
+    # Only consulted when Spring Session is switched back on; the live session lifetime is
+    # server.servlet.session.timeout because Tomcat's own store is in use.
     timeout: ${SPRING_SESSION_TIMEOUT:1800}
 
   # ---------------------------------------------------------------------------
@@ -66,24 +73,19 @@ spring:
       allow-credentials: ${SPRING_WEB_CORS_ALLOW_CREDENTIALS:true}
       max-age: ${SPRING_WEB_CORS_MAX_AGE:3600}
 
-  # ---------------------------------------------------------------------------
-  # Servlet Session Cookie
-  # ---------------------------------------------------------------------------
-  servlet:
-    session:
-      cookie:
-        http-only: ${SERVER_SERVLET_SESSION_COOKIE_HTTP_ONLY:true}
-        same-site: ${SERVER_SERVLET_SESSION_COOKIE_SAME_SITE:lax}
-        secure: ${SERVER_SERVLET_SESSION_COOKIE_SECURE:false}
-        path: ${SERVER_SERVLET_SESSION_COOKIE_PATH:/}
-        max-age: ${SERVER_SERVLET_SESSION_COOKIE_MAX_AGE:1800}
+  # NOTE: the session cookie is NOT configured under `spring.` — the properties live under
+  # `server.servlet.session.cookie.*` (see the `server:` block below). Placing them here under
+  # `spring.servlet.session.cookie.*` silently did nothing: Boot has no such property, Tomcat kept
+  # its default `JSESSIONID` name and dropped `SameSite`/`Max-Age`, so every consumer that forwards
+  # the session by name (`SESSION`) sent a cookie the backend never looked at → 401.
+  # Source of truth: `SecurityConfig#SESSION_COOKIE_NAME`; pinned by
+  # `com.bitlag.portal.security.SessionCookieContractTest`.
 
-  # ---------------------------------------------------------------------------
-  # Security
-  # ---------------------------------------------------------------------------
-  security:
-    csrf:
-      ignoring-ant-matchers: ${SPRING_SECURITY_CSRF_IGNORING_ANT_MATCHERS:/api/auth/**}
+  # NOTE: no CSRF configuration here. `spring.security.csrf.ignoring-ant-matchers` is NOT a Spring
+  # Boot property — it binds nothing and was misleading in two ways: it suggested the exemption was
+  # limited to `/api/auth/**`, and it implied the yml owned the policy. The effective control is the
+  # DSL in `SecurityConfig`: `csrf.ignoringRequestMatchers("/api/**")` (the whole JSON API, safe
+  # because the only credential is a SameSite=Lax httpOnly cookie behind a restricted CORS list).
 
 # =============================================================================
 # Server
@@ -93,24 +95,70 @@ server:
   servlet:
     context-path: /
 
+    # -------------------------------------------------------------------------
+    # Session cookie — the single control for the *live* cookie contract.
+    #
+    # Spring Session JDBC auto-configuration is deliberately OFF (see the long
+    # note in pom.xml), so Tomcat's own in-memory session store issues the
+    # cookie and THESE properties are what apply. `SecurityConfig#cookieSerializer()`
+    # only takes effect once Spring Session is switched back on.
+    #
+    # The prefix matters: `server.servlet.session.cookie.*` is a real Boot
+    # property; `spring.servlet.session.cookie.*` is not and is silently ignored.
+    # -------------------------------------------------------------------------
+    session:
+      # Idle timeout — refreshed on every request. This is the ONLY lifetime control: the cookie
+      # deliberately carries no max-age (see below), because an absolute Max-Age stamped at login
+      # would log an actively-working student out mid-task while the server session is still warm.
+      timeout: ${SERVER_SERVLET_SESSION_TIMEOUT:30m}
+      cookie:
+        # The server-side proxy (frontend/src/lib/api.server.ts) forwards this cookie by name, so
+        # the name is part of the contract. Without it Tomcat defaults to JSESSIONID and every
+        # server-rendered page sees an unauthenticated session.
+        name: ${SERVER_SERVLET_SESSION_COOKIE_NAME:SESSION}
+        http-only: ${SERVER_SERVLET_SESSION_COOKIE_HTTP_ONLY:true}
+        same-site: ${SERVER_SERVLET_SESSION_COOKIE_SAME_SITE:lax}
+        secure: ${SERVER_SERVLET_SESSION_COOKIE_SECURE:false}
+        path: ${SERVER_SERVLET_SESSION_COOKIE_PATH:/}
+        # No max-age on purpose. `cookie.max-age` is an ABSOLUTE expiry stamped once when the
+        # session is created, whereas `session.timeout` is an idle timeout refreshed per request.
+        # Setting both to 30m logged active students out at exactly the 30-minute mark. Leaving
+        # this unset keeps a browser-session cookie bounded by the server-side idle timeout.
+
 # =============================================================================
 # Portal Legacy Integration Properties
 # =============================================================================
 portal:
   legacy:
     base-url: ${PORTAL_LEGACY_BASE_URL:https://portal.slu.edu.ph}
-    connect-timeout-ms: ${PORTAL_LEGACY_CONNECT_TIMEOUT_MS:5000}
+    # The MWS login form has NO action attribute; its jQuery submit handler posts to
+    # `/portalauth` (the page script contains `url: 'portalauth'`). Posting to "/" silently
+    # returns the login page again, which looks exactly like bad credentials.
+    login-submit-path: ${PORTAL_LEGACY_LOGIN_SUBMIT_PATH:/portalauth}
+    connect-timeout-ms: ${PORTAL_LEGACY_CONNECT_TIMEOUT_MS:2000}
     read-timeout-ms: ${PORTAL_LEGACY_READ_TIMEOUT_MS:10000}
-    throttle-ms: ${PORTAL_LEGACY_THROTTLE_MS:500}
+    throttle-ms: ${PORTAL_LEGACY_THROTTLE_MS:5000}
     user-agent: ${PORTAL_LEGACY_USER_AGENT:"Mozilla/5.0 (compatible; PortalWrapper/1.0)"}
     max-retries: ${PORTAL_LEGACY_MAX_RETRIES:2}
     retry-backoff-ms: ${PORTAL_LEGACY_RETRY_BACKOFF_MS:1000}
 
+  # ---------------------------------------------------------------------------
+  # Module feature flags
+  #
+  # Schedule and SOA are ON by default: both parsers, the snapshot tables and the
+  # typed DTOs are implemented and fixture-tested, and their read endpoints
+  # (`GET /api/schedule`, `GET /api/soa`) are part of the frozen API contract.
+  #
+  # The flags remain runtime-overridable so a module can still be withdrawn without a
+  # redeploy. While a flag is false the corresponding endpoint answers
+  # 501 MODULE_NOT_AVAILABLE, `POST /api/sync` skips the module, and `GET /api/me`
+  # drops the capability.
+  # ---------------------------------------------------------------------------
   modules:
     schedule:
-      enabled: ${PORTAL_MODULES_SCHEDULE_ENABLED:false}
+      enabled: ${PORTAL_MODULES_SCHEDULE_ENABLED:true}
     soa:
-      enabled: ${PORTAL_MODULES_SOA_ENABLED:false}
+      enabled: ${PORTAL_MODULES_SOA_ENABLED:true}
 
 # =============================================================================
 # Actuator
@@ -136,7 +184,6 @@ logging:
     org.springframework.web.client: ${LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_CLIENT:DEBUG}
     org.jsoup: ${LOGGING_LEVEL_ORG_JSUP:DEBUG}
     org.hibernate.SQL: ${LOGGING_LEVEL_ORG_HIBERNATE_SQL:WARN}
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
   pattern:
     console: ${LOGGING_PATTERN_CONSOLE:%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}
 

@@ -32,11 +32,13 @@ portal:
     read-timeout-ms: 10000
     throttle-ms: 500
 
+  # Both modules are enabled for local development, matching the default in
+  # application.yml. Set the env vars to false to exercise the 501 path.
   modules:
     schedule:
-      enabled: false
+      enabled: true
     soa:
-      enabled: false
+      enabled: true
 
 management:
   endpoints:

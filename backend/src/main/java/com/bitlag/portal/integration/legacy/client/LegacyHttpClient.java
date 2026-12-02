@@ -39,6 +39,8 @@ public class LegacyHttpClient {
 
     private static final Logger log = LoggerFactory.getLogger(LegacyHttpClient.class);
     private static final String LOGIN_PATH = "/"; // portal.slu.edu.ph/
+    /** Landing page after a successful login; used to confirm the session. */
+    private static final String HOME_PATH = "/students/home";
     private static final String LOGIN_URL_SUFFIX = "login";
 
     private final LegacyPortalProperties properties;
@@ -89,8 +91,10 @@ public class LegacyHttpClient {
         UserCookieJar cookieJar = getCookieJar(sessionId);
         
         try {
-            // 1. GET login page to discover form
-            Document loginPage = get(properties.legacy().baseUrl() + LOGIN_PATH, cookieJar);
+            // 1. GET login page to discover form. The expiry probe MUST be off here: the login page
+            //    itself contains a password field, which the probe would read as "expired".
+            Document loginPage =
+                    get(properties.legacy().baseUrl() + LOGIN_PATH, cookieJar, false);
             LoginForm form = discoverLoginForm(loginPage);
             
             // 2. Prepare form data
@@ -100,22 +104,28 @@ public class LegacyHttpClient {
             // Include any hidden fields
             form.hiddenFields().forEach((k, v) -> formData.add(k, v));
             
-            // 3. POST login
-            Document response = post(form.actionUrl(), formData, cookieJar);
-            
-            // 4. Check for success (302 to /students/home or similar)
-            if (isLoginSuccessful(response)) {
-                log.info("Legacy login successful for session: {}", sessionId);
+            // 3. POST credentials. `/portalauth` answers with a tiny JS snippet
+            //    (`window.location.href='';`, 73 bytes) instead of a page, so its body says
+            //    nothing about the outcome.
+            post(form.actionUrl(), formData, cookieJar, false);
+
+            // 4. Confirm the session the way a browser does: load the dashboard. The expiry probe
+            //    stays off so a rejected login — which simply re-serves the login page — is
+            //    reported as bad credentials rather than an expired session.
+            Document homePage = get(properties.legacy().baseUrl() + HOME_PATH, cookieJar, false);
+            if (isLoginSuccessful(homePage)) {
+                log.info("Legacy login successful for session: {}", sessionRef(sessionId));
                 return true;
-            } else {
-                log.warn("Legacy login failed for session: {}", sessionId);
-                throw new LegacySessionExpiredException("Invalid credentials or login failed");
             }
+
+            log.warn("Legacy login failed for session: {} (dashboard has login form={})",
+                    sessionRef(sessionId), !homePage.select("input[type=password]").isEmpty());
+            throw new LegacySessionExpiredException("Invalid credentials or login failed");
             
         } catch (LegacySessionExpiredException | LegacyPortalUnavailableException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Legacy login error for session: {}", sessionId, e);
+            log.error("Legacy login error for session: {}", sessionRef(sessionId), e);
             throw new LegacyPortalUnavailableException("Login failed: " + e.getMessage(), e);
         }
     }
@@ -124,6 +134,18 @@ public class LegacyHttpClient {
      * GET a page from the legacy portal with throttling and retry.
      */
     public Document get(String url, UserCookieJar cookieJar) {
+        return get(url, cookieJar, true);
+    }
+
+    /**
+     * GET a page, optionally skipping the "session expired" probe.
+     *
+     * <p>The probe cannot be used while establishing the session: the login page itself contains
+     * an {@code input[type=password]}, so {@link #isSessionExpired(Connection.Response)} would
+     * classify the login page as an expired session and abort the handshake before the form is
+     * ever discovered.</p>
+     */
+    public Document get(String url, UserCookieJar cookieJar, boolean detectSessionExpiry) {
         return executeWithRetry(() -> {
             try {
                 throttle();
@@ -134,13 +156,18 @@ public class LegacyHttpClient {
                 
                 Connection.Response response = conn.execute();
                 cookieJar.updateCookies(response.cookies());
-                
+
+                // Parse exactly once: Jsoup consumes the body, so a second parse() throws
+                // "Input stream already read and parsed, cannot re-read." — which used to be
+                // caught by the retry loop and surface as a 502 after logging in successfully.
+                Document document = response.parse();
+
                 // Check for session expiry (redirect to login or login page content)
-                if (isSessionExpired(response)) {
+                if (detectSessionExpiry && isSessionExpired(response, document)) {
                     throw new LegacySessionExpiredException("Legacy session expired");
                 }
-                
-                return response.parse();
+
+                return document;
             } catch (IOException e) {
                 throw new LegacyPortalUnavailableException("Failed to GET " + url, e);
             }
@@ -151,24 +178,43 @@ public class LegacyHttpClient {
      * POST form data to the legacy portal.
      */
     public Document post(String url, MultiValueMap<String, String> formData, UserCookieJar cookieJar) {
+        return post(url, formData, cookieJar, true);
+    }
+
+    /** POST form data, optionally skipping the "session expired" probe (see {@link #get(String, UserCookieJar, boolean)}). */
+    public Document post(String url, MultiValueMap<String, String> formData, UserCookieJar cookieJar,
+                         boolean detectSessionExpiry) {
         return executeWithRetry(() -> {
             try {
                 throttle();
+                String baseUrl = properties.legacy().baseUrl();
                 Connection conn = Jsoup.connect(url)
                         .cookies(cookieJar.getCookies())
                         .data(formData.toSingleValueMap())
                         .method(Connection.Method.POST)
                         .timeout((int) properties.legacy().readTimeout().toMillis())
-                        .followRedirects(false);
+                        .followRedirects(false)
+                        // The legacy portal's auth endpoint rejects cross-origin POSTs with 403.
+                        // A browser sending this form via jQuery contributes all three headers;
+                        // without Origin/Referer the portal answers 403 and the login never
+                        // happens.
+                        .header("Origin", baseUrl)
+                        .header("Referer", baseUrl + "/")
+                        .header("X-Requested-With", "XMLHttpRequest");
                 
                 Connection.Response response = conn.execute();
                 cookieJar.updateCookies(response.cookies());
-                
-                if (isSessionExpired(response)) {
+
+                log.debug("POST {} -> status={}, location={}, contentType={}",
+                        url, response.statusCode(), response.header("Location"), response.contentType());
+
+                Document document = response.parse();
+
+                if (detectSessionExpiry && isSessionExpired(response, document)) {
                     throw new LegacySessionExpiredException("Legacy session expired during POST");
                 }
-                
-                return response.parse();
+
+                return document;
             } catch (IOException e) {
                 throw new LegacyPortalUnavailableException("Failed to POST " + url, e);
             }
@@ -187,7 +233,11 @@ public class LegacyHttpClient {
             if (!passwordInputs.isEmpty()) {
                 String action = form.attr("action");
                 if (action.isEmpty()) {
-                    action = properties.legacy().baseUrl() + LOGIN_PATH;
+                    // The MWS login form carries no action attribute: its jQuery submit handler
+                    // posts to a separate endpoint (`url: 'portalauth'` in the page script).
+                    // Posting to "/" simply renders the login page again, which is
+                    // indistinguishable from invalid credentials.
+                    action = properties.legacy().baseUrl() + properties.legacy().loginSubmitPath();
                 } else if (!action.startsWith("http")) {
                     action = properties.legacy().baseUrl() + action;
                 }
@@ -246,7 +296,14 @@ public class LegacyHttpClient {
                 || html.contains("mws-navigation");
     }
 
-    private boolean isSessionExpired(Connection.Response response) {
+    /**
+     * Detects an expired/absent legacy session.
+     *
+     * <p>Takes the already-parsed {@link Document}: Jsoup can only read a response body once, and
+     * parsing it here as well as by the caller threw
+     * {@code "Input stream already read and parsed, cannot re-read."}</p>
+     */
+    private boolean isSessionExpired(Connection.Response response, Document document) {
         int status = response.statusCode();
         String location = response.header("Location");
         
@@ -256,16 +313,11 @@ public class LegacyHttpClient {
         }
         
         // 200 but content is login page
-        if (status == HttpStatus.OK.value()) {
+        if (status == HttpStatus.OK.value() && document != null) {
             String contentType = response.contentType();
             if (contentType != null && contentType.contains("text/html")) {
-                try {
-                    Document doc = response.parse();
-                    return doc.select("form").stream()
-                            .anyMatch(f -> !f.select("input[type=password]").isEmpty());
-                } catch (IOException e) {
-                    return false;
-                }
+                return document.select("form").stream()
+                        .anyMatch(f -> !f.select("input[type=password]").isEmpty());
             }
         }
         
@@ -346,4 +398,15 @@ public class LegacyHttpClient {
             cookies.clear();
         }
     }
+    /**
+     * Loggable stand-in for a session id.
+     *
+     * The raw id IS the value of the {@code SESSION} cookie, so logging it handed anyone able to
+     * read the container logs a ready-to-replay credential. A short stable hash is enough to
+     * correlate the log lines belonging to one session without being usable.
+     */
+    private static String sessionRef(String sessionId) {
+        return sessionId == null ? "none" : Integer.toHexString(sessionId.hashCode());
+    }
+
 }

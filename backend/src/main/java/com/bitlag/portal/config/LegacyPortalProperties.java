@@ -24,6 +24,7 @@ public record LegacyPortalProperties(
     /*** Legacy portal connection settings. */
     public record Legacy(
             @NotBlank @Pattern(regexp = "^https?://.+") String baseUrl,
+            @NotBlank String loginSubmitPath,
             @Min(100) int connectTimeoutMs,
             @Min(100) int readTimeoutMs,
             @Min(0) int throttleMs,

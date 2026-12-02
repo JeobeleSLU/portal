@@ -1,0 +1,510 @@
+<!DOCTYPE html><html><head>
+    
+<meta charset="utf-8">
+<link rel="stylesheet" type="text/css" href="../lib/bootstrap/css/bootstrap.min.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/fonts/ptsans/stylesheet.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/mws-style.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/fonts/icomoon/style.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/icons/icol16.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/icons/icol32.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/themer.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/css/spinner.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/plugins/jAlert/jAlert.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/jui/css/jquery.ui.all.css" media="screen">
+<link rel="stylesheet" type="text/css" href="../lib/jui/jquery-ui.custom.css" media="screen">
+<link rel="shortcut icon" href="../lib/images/favicon.ico">
+<title>iSLU Student Portal</title>
+</head>
+<body onload="" oncontextmenu="return false;">
+   <div id="entirepageloader" style="width: 100%;height: 100%;background-color: #fff;position: absolute;z-index: 100000;opacity: .5; text-align:center; display:none;"><img id="loaderimg" src="../lib/images/default.gif" style="margin-top:25%;"></div>
+   <div id="mws-header" class="clearfix">
+    	<div id="mws-logo-container">
+        	<a href=""><div id="mws-logo-wrap">
+                    <img src="../lib/images/ico1.png">
+		</div></a>
+        </div>
+        <div id="mws-user-tools" class="clearfix">
+            <div id="mws-user-info" class="mws-inset">
+            	<div id="mws-user-photo">
+<img src="../lib/images/ungrdman.png" alt="User Photo">
+                </div>
+                <div id="mws-user-functions">
+                    <div id="mws-username">
+                        JEOBELE M. CEDEÑO
+                    </div>
+                    <ul>
+                        <li><a href="../logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="mws-wrapper">
+		<div id="mws-sidebar-stitch"></div>
+		<div id="mws-sidebar-bg"></div>
+        <div id="mws-sidebar">
+            <div id="mws-nav-collapse">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div id="mws-searchbox" class="mws-inset" style="text-align: center;">
+            	<l style="color: #fff;"><strong>FIRST SEMESTER, 2026-2027</strong></l>
+            </div>            <div id="mws-navigation">
+                <ul>
+<li><a href="../students/home" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-home"></i> Home</a></li>
+<li><a href="../students/classsched" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-table"></i> Schedule</a></li>
+<li><a href="../students/attendance" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-pushpin"></i> Attendance</a></li>
+<li class="active"><a href="../students/soa" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-calculate"></i> Statement of Accounts</a></li>
+<li><a href="../students/grades" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-stats-up"></i> Grades</a></li>
+<li><a href="../students/evaluation" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-edit"></i> Evaluation of Faculty</a></li>
+<li><a href="../students/transcript" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-th-list"></i> Transcript of Records</a></li>
+<li><a href="../students/checklist" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-ok-sign"></i> Curriculum Checklist</a></li>
+<li><a href="../students/medical" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-google-plus"></i> Medical Record</a></li>
+<li><a href="../students/profile" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-business-card"></i> Personal Details</a></li>
+<li><a href="../searchjournalperiodical" target="_blank"><i class="icon-book"></i> Journal/Periodical</a></li><li><a href="../students/about" onclick="$('#entirepageloader').css('display', 'block');"><i class="icon-info-sign"></i> Downloadables /<br>About iSLU</a></li>
+                </ul>
+            </div>
+        </div>
+        <div id="mws-container" class="clearfix">
+            <div class="container">
+<table width="100%"><tbody><tr><td width="70%" valign="top"><div class="mws-panel grid_12" style="box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0);">
+                   <div class="mws-panel-header">
+                       <span><i class="icon-pie-chart-2"></i> Statement of Accounts</span>
+                   </div>
+                   <div class="mws-panel-body" style="background-color: #fff;">
+<div class="mws-stat-container clearfix">
+                	<a class="mws-stat" href="#">
+                    	<span class="mws-stat-icon icol32-user"></span>
+                        <span class="mws-stat-content">
+                        	<span class="mws-stat-title">STUDENT_ID | BSIT 4</span>
+                            <span class="mws-stat-value">Jeobele M. Cedeño</span>
+                        </span>
+                    </a>
+                </div><span style="font-size: 30px;">Your amount due for <strong>MID-TERM</strong> is:</span><br><br><strong style="font-size: 50px;">P </strong><strong style="font-size: 50px; color: #901818;">15,270.00</strong><br><br><span style="font-size: 20px;">Your remaining balance as of <strong>November  26, 2026</strong> is:</span><br><br><strong style="font-size: 50px;">P </strong><strong style="font-size: 50px; color: #901818;">21,165.00</strong>                   </div>
+                   <br><b style="color: red;">MID-TERM STATUS: NOT PAID. Please pay before mid-term exams. Ignore if you're SLU Dependent or Full TOF Scholar.</b><br>For verification on unposted payments after "as of" date, please email <a href="mailto:sass@slu.edu.ph">sass@slu.edu.ph</a><br>		</div><div class="mws-panel grid_12" style="box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0); margin-bottom: 5px;">
+                   <div class="mws-panel-header">
+                       <span><i class="icon-th-list"></i> Breakdown of fees as of <strong>November  26, 2026</strong></span>
+                   </div>
+                   <div class="mws-panel-body" style="padding: 0px;">
+<table class="mws-table">
+<thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead><tbody><tr>
+<td width="70"><i></i></td>
+<td>BEGINNING BALANCE</td>
+<td align="right" width="70"><b>          10.00</b></td>
+</tr>
+<tr>
+<td width="70"><i>08/05/2026</i></td>
+<td>Pymt BDO-08.03.26 (JV100031)</td>
+<td align="right" width="70"><b>(         10.00)</b></td>
+</tr>
+<tr>
+<td width="70"><i>08/07/2026</i></td>
+<td>Pymt BDO-08.06.26 (JV100045)</td>
+<td align="right" width="70"><b>(      8,890.00)</b></td>
+</tr>
+<tr>
+<td width="70"><i>09/16/2026</i></td>
+<td>TUITION FEE @820.00/u</td>
+<td align="right" width="70"><b>       3,690.00</b></td>
+</tr>
+<tr>
+<td width="70"><i>09/16/2026</i></td>
+<td>TUITION FEE @1167.00/u</td>
+<td align="right" width="70"><b>      14,004.00</b></td>
+</tr>
+<tr>
+<td width="70"><i>09/16/2026</i></td>
+<td>OTHER FEES</td>
+<td align="right" width="70"><b>       7,948.00</b></td>
+</tr>
+<tr>
+<td width="70"><i>09/16/2026</i></td>
+<td>LAB/INTERN/OTHER FEE(S)</td>
+<td align="right" width="70"><b>       3,591.00</b></td>
+</tr>
+<tr>
+<td width="70"><i>09/15/2026</i></td>
+<td>LINKAGES IT/CS (JV100518)</td>
+<td align="right" width="70"><b>         822.00</b></td>
+</tr>
+<tr>
+<td width="70"><i></i></td>
+<td>ENDING BALANCE</td>
+<td align="right" width="70"><b>      21,165.00</b></td>
+</tr>
+</tbody></table>
+                   </div>
+            </div><v id="modalform-btn"></v>
+<a id="addsubjform-btn"></a></td><td width="30%" valign="top" style="padding-left: 20px;"><div class="mws-panel grid_12" style="box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0);">
+                   <div class="mws-panel-header">
+                       <span><i class="icon-shopping-cart"></i> Online Payment Channels</span>
+                   </div>
+                   <div class="mws-panel-body">
+   <table style="width: 100%;">
+       <tbody><tr>
+           <td style="text-align: center;">              <b style="font-size: 18px; color: #0e284f;">Tuition fees can be paid via the available online payment channels.</b>           </td>
+       </tr>
+       <tr>
+           <td style="text-align: center;">              <hr>           </td>
+       </tr>
+       <tr>
+           <td style="text-align: center;">              <img src="../accstatement/upay.png" style="cursor: pointer;" id="upybtn">           </td>
+       </tr>
+       <tr>
+           <td style="text-align: center;">              <img src="../accstatement/dragonpay.png" style="cursor: pointer;" id="dgpbtn">           </td>
+       </tr>
+       <tr>
+           <td style="text-align: center;">              <img src="../accstatement/bpi.png" style="cursor: pointer;" id="bpibtn">           </td>
+       </tr>
+       <tr>
+           <td style="text-align: center;">              <img src="../accstatement/bdo.png" style="cursor: pointer;" id="bdobtnn">           </td>
+       </tr>
+       <tr>
+           <td style="text-align: center;">              <img src="../accstatement/bukas.png" style="cursor: pointer;" id="bksbtn">           </td>
+       </tr>
+   </tbody></table>                   </div>
+                   <br>		</div></td></tr></tbody></table>
+            </div>
+            <div id="mws-footer">
+                Copyright © <script>document.write(new Date().getFullYear())</script>2026 <strong>Saint Louis University Inc.</strong> All rights reserved.
+            </div>
+        </div>
+    </div>
+    <script src="../lib/js/libs/jquery-1.8.3.min.js"></script>
+    <script src="../lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="../lib/js/core/mws.js"></script>
+<script src="../lib/plugins/jAlert/jAlert.js"></script>
+<script src="../lib/plugins/jAlert/jAlert-functions.js"></script>
+<script src="../lib/jui/js/jquery-ui-1.9.2.min.js"></script>
+<script src="../lib/jui/jquery-ui.custom.min.js"></script>
+<script>;(function( $, window, document, undefined ) {
+    $(document).ready(function() {
+        if( $.fn.dialog ) {
+            $("#modalform").dialog({
+                resizable: false,
+                autoOpen: false,
+                title: 'Form',
+                modal: true,
+                width: "600",
+                closeOnEscape: false
+            });
+            $("#modalform-btn").bind("click", function (event) {
+                $("#modalform").dialog("option", {
+                    modal: true
+                }).dialog("open");
+                event.preventDefault();
+            });
+        }
+    });
+
+}) (jQuery, window, document);</script>
+<script src="../lib/plugins/validate/jquery.validate-min.js"></script>
+<script>
+document.addEventListener('keydown', function (event) {
+    if (event.key === "F12" || 
+        (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) || 
+        (event.ctrlKey && event.key === "U")) {
+        event.preventDefault();
+        return false;
+    }
+});
+</script><script>
+    let element = new Image();
+    Object.defineProperty(element, 'id', {
+        get: function () {
+            document.body.innerHTML = "<h1>Developer tools are not allowed!</h1>";
+        }
+    });
+    console.log(element);
+</script><script>
+        document.addEventListener("contextmenu", function(e){
+          e.preventDefault();
+        }, false);
+
+        document.onkeydown = function(e) {
+          // F12
+          if(e.keyCode == 123) return false;
+          // Ctrl+Shift+I
+          if(e.ctrlKey && e.shiftKey && e.keyCode == 73) return false;
+          // Ctrl+Shift+J
+          if(e.ctrlKey && e.shiftKey && e.keyCode == 74) return false;
+          // Ctrl+U
+          if(e.ctrlKey && e.keyCode == 85) return false;
+        }
+      </script>
+
+
+
+<script>
+    $('#dgpbtn').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through Dragon Pay"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '500px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 250) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: '?showdragon=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+    $('#dgpbtn1').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through Dragon Pay"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '500px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 250) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: 'index.jsp?showdragon1=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+    $('#bksbtn').on('click', function (e) {
+        window.open(
+                'https://bukas.ph/s/slu',
+                '_blank'
+                );
+    });
+
+    $('#bdobtn').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through BDO Bills Payment"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '600px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 300) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: '?showbdobtn=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+//    $('#bdobtnn').click(function () {
+//        location.href ='../bdo/';
+//    });
+
+    $('#bdobtnn').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through BDO Online"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '500px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 250) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: '?showbdool=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+    $('#mbbtn').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through Metrobank Online"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '500px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 250) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: '?showmbol=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+    $('#upybtn').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through UPay by UnionBank"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '500px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 250) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: '?showupay=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+    $('#bpibtn').click(function () {
+        $('html,body').animate({scrollTop: 0}, 700);
+        $("#modalform").dialog({buttons: []});
+        $('#modalformloader').css('display', 'block');
+        $('#modalform-content').html('');
+        $('#modalform-btn').click();
+        $('#modalform').dialog({title: "Payment through BPI"});
+        $('#modalform').dialog('widget').attr('id', 'floatingform');
+        $('#floatingform').css('top', '80px');
+        $('#floatingform').css('width', '500px');
+        $('#floatingform').css('left', ((window.innerWidth / 2) - 250) + 'px');
+        $('#modalform').css('padding', '0px');
+        $.ajax({
+            url: '?showbpi=1&cidno=STUDENT_ID',
+            success: function (result) {
+                $('body').append('<script id="vinzscript">' + result + '<' + '/' + 'script>');
+                $('#vinzscript').remove();
+            }
+        });
+    });
+
+    function hexStringToArrayBuffer(hexString) {
+        var result = new Uint8Array(hexString.length / 2);
+        for (var i = 0; i < hexString.length; i += 2) {
+            result[i / 2] = parseInt(hexString.substr(i, 2), 16);
+        }
+        return result;
+    }
+
+    function arrayBufferToBase64(buffer) {
+        var binary = '';
+        var bytes = new Uint8Array(buffer);
+        var len = bytes.byteLength;
+        for (var i = 0; i < len; i++) {
+            binary += String.fromCharCode(bytes[ i ]);
+        }
+        return window.btoa(binary);
+    }
+
+    function concatBuffers(buffer1, buffer2) {
+        var tmp = new Uint8Array(buffer1.byteLength + buffer2.byteLength);
+        tmp.set(new Uint8Array(buffer1), 0);
+        tmp.set(new Uint8Array(buffer2), buffer1.byteLength);
+        return tmp.buffer;
+    }
+
+    var blurred = false;
+//    window.onblur = function() { blurred = true; };
+    window.onfocus = function () {
+        blurred && (location.reload());
+    };
+    
+    function parseJwt(token) {
+        var base64Url = token.split('.')[1];
+        var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function (c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+
+        return JSON.stringify(JSON.parse(jsonPayload));
+    }
+    
+        
+    setInterval(function() {
+        $.ajax({
+            url: "?reconnect=1",
+            success: function(response) {
+//                $('body').append('<script id="vinzscript">'+response+'<' + '/' + 'script>');
+//                $('#vinzscript').remove();
+            }
+        });
+    }, 12000);
+</script>
+<!--<style>
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+           -webkit-appearance: none;
+            margin: 0;
+    }
+
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+</style>-->
+<style>
+  .payment-box {
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 20px;
+    background: #FFFFFF;
+    margin-bottom: 15px;
+  }
+
+  .payment-header {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333333;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #EEEEEE;
+    margin-bottom: 20px;
+  }
+
+  .payment-status {
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    border-radius: 8px;
+    padding: 20px 15px;
+    text-align: center;
+  }
+
+  .payment-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+
+  .payment-title {
+    color: #C2410C;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 7px;
+  }
+
+  .payment-message {
+    color: #78716C;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+</style><div class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-draggable" tabindex="-1" role="dialog" aria-labelledby="ui-id-1" style="display: none; outline: 0px; z-index: 1000;"><div class="ui-dialog-titlebar ui-widget-header ui-corner-all ui-helper-clearfix"><span id="ui-id-1" class="ui-dialog-title">Form</span><a href="#" class="ui-dialog-titlebar-close ui-corner-all" role="button"><span class="ui-icon ui-icon-closethick">close</span></a></div><div id="modalform" class="ui-dialog-content ui-widget-content"><div id="modalformloader" style="width:100%;height:100%;background-color: #f8f8f8;position: absolute;z-index: 100000;opacity: .5; text-align:center; display:none;"><img id="divloaderimg" src="../lib/images/default.gif" style="position: absolute; top: 50%; left: 50%;"></div><div id="modalform-content" class="mws-panel-body no-padding"></div></div></div></body></html>

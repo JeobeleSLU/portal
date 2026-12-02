@@ -1,7 +1,15 @@
+import { toProblemDetail, type ProblemDetail } from "@/types/api";
+
 /**
  * Error thrown by both `clientFetch` and the server-side `apiFetch` helper.
+ *
+ * ProblemDetail-aware: RFC 7807 bodies from the backend are parsed into
+ * `problem`, so callers branch on `status` / `problem.type` instead of message
+ * strings.
  */
 export class ApiError extends Error {
+  readonly problem: ProblemDetail | null;
+
   constructor(
     public status: number,
     message: string,
@@ -9,7 +17,26 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = "ApiError";
+    this.problem = toProblemDetail(body);
   }
+}
+
+/**
+ * 401 — the session cookie is missing or the legacy session expired.
+ * Callers redirect to `/login` (server: `redirect()`, client: `useApi`).
+ */
+export function isUnauthorized(err: unknown): boolean {
+  return err instanceof ApiError ? err.status === 401 : false;
+}
+
+/**
+ * 501 — the module is behind a feature flag (schedule / soa). Not an error
+ * condition for the UI: render the "coming soon" empty state instead.
+ */
+export function isModuleDisabled(err: unknown): boolean {
+  return err instanceof ApiError
+    ? err.status === 501
+    : err instanceof Error && err.name === "ModuleDisabledError";
 }
 
 /**
@@ -57,4 +84,3 @@ export const clientApi = {
   delete: <T>(path: string, options?: RequestInit) =>
     clientFetch<T>(path, { ...options, method: "DELETE" }),
 };
-
