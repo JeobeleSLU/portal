@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+dist
+coverage
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+*.log
+.env*.local
+.vscode
+.idea
+playwright-report
+test-results

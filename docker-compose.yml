@@ -8,7 +8,11 @@ services:
       MYSQL_USER: ${MYSQL_USER:-portal}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me}
     ports:
-      - "3306:3306"
+      # Bound to the loopback interface on purpose. Publishing 3306 on 0.0.0.0 exposed the whole
+      # snapshot database (grades, transcripts, statements of account) to the LAN behind a
+      # documented default password. The backend reaches MySQL over portal-network, not this port;
+      # this mapping only exists so a local GUI client can connect.
+      - "127.0.0.1:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -25,11 +29,21 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: portal-backend
+    # WORKAROUND: Docker Desktop's embedded DNS forwarder (127.0.0.11 -> host 192.168.65.7)
+    # fails to resolve external names in this environment, so the container cannot reach
+    # portal.slu.edu.ph and every login/sync dies with "Failed to GET https://portal.slu.edu.ph/".
+    # Pinning public resolvers makes the parity/legacy integration work. Remove this block if
+    # your Docker DNS is healthy.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/portal?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-portal}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-change_me}
       SPRING_FLYWAY_ENABLED: "true"
+      # Flyway owns the session tables, so Spring Session must not create them itself.
+      SPRING_SESSION_JDBC_INITIALIZE_SCHEMA: "never"
       SPRING_PROFILES_ACTIVE: dev
       PORTAL_LEGACY_BASE_URL: ${PORTAL_LEGACY_BASE_URL:-https://portal.slu.edu.ph}
       SPRING_WEB_CORS_ALLOWED_ORIGINS: http://localhost:${FRONTEND_PORT:-3000}
@@ -40,7 +54,10 @@ services:
       mysql:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      # NOTE: the runtime image is eclipse-temurin:21-jre-alpine, which ships busybox `wget`
+      # but NOT `curl`. The previous curl-based probe could therefore never succeed and left
+      # the container permanently "unhealthy" even while the app served traffic normally.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health"]
       interval: 30s
       timeout: 10s
       retries: 3

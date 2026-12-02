@@ -108,16 +108,32 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 </dependency>
 
 <!-- Flyway -->
+<!-- Spring Boot 4 split auto-configuration into one module per technology and
+     `spring-boot-autoconfigure` no longer contains FlywayAutoConfiguration. With only
+     `flyway-core` on the classpath Flyway is never wired up, so migrations silently do not
+     run and `ddl-auto: validate` fails at startup with "missing table". The starter brings
+     `spring-boot-flyway` (the auto-configuration) — do not remove it.
+     Tests did not catch this because the `test` profile uses H2 with `flyway.enabled=false`
+     and `ddl-auto: create-drop`. -->
 <dependency>
-<groupId>org.flywaydb</groupId>
-<artifactId>flyway-core</artifactId>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-flyway</artifactId>
 </dependency>
+<!-- flyway-core arrives transitively via spring-boot-starter-flyway -> spring-boot-flyway. -->
 <dependency>
 <groupId>org.flywaydb</groupId>
 <artifactId>flyway-mysql</artifactId>
 </dependency>
 
 <!-- Spring Session JDBC -->
+<!-- NOTE: intentionally WITHOUT the Boot 4 `spring-boot-session-jdbc` auto-configuration module.
+     Enabling it activates JdbcIndexedSessionRepository, which then fails in this project:
+       1. `NotSerializableException: PortalAuthenticationDetails` (fixed by making the principal
+          details serialisable), and
+       2. `DuplicateKeyException` inserting into SPRING_SESSION_ATTRIBUTES, i.e. the repository
+          picked a plain ANSI INSERT instead of MySQL's ON DUPLICATE KEY UPDATE.
+     Tomcat's in-memory sessions are used instead. Revisit with the auto-configuration once the
+     query-dialect selection is understood; the tables and V2 rename are already in place. -->
 <dependency>
 <groupId>org.springframework.session</groupId>
 <artifactId>spring-session-jdbc</artifactId>
