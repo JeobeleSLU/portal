@@ -12,6 +12,7 @@ import { MobileNav } from "./mobile-nav";
 import { NavList } from "./nav-list";
 import { SignOutButton } from "./sign-out-button";
 import { BrandCrest } from "./brand-crest";
+import { ThemeToggle } from "./theme-toggle";
 import { PORTAL_MODULES } from "./modules";
 
 export interface PortalShellProps {
@@ -247,6 +248,8 @@ export function PortalShell({ me, children }: PortalShellProps) {
             </div>
 
             <div className="flex shrink-0 items-center gap-space-md">
+              <ThemeToggle />
+
               <button
                 type="button"
                 onClick={() => void sync()}

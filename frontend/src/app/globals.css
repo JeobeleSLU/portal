@@ -193,6 +193,13 @@
 
   /* Dark mode tokens — Institutional Portal */
   .dark {
+    /*
+     * Native widgets (scrollbars, form controls, autofill) follow the active theme.
+     * `:root` below declares the light value; the inline boot script in
+     * `src/app/layout.tsx` also sets this inline so it is correct before this
+     * stylesheet paints.
+     */
+    color-scheme: dark;
     --color-background: #0e1321;
     --color-surface: #0e1321;
     --color-surface-dim: #0e1321;
@@ -223,9 +230,9 @@
     --color-error: #ffb4ab;
   }
 
-  /* Ensure the page uses dark mode by default (matches prototype) */
+  /* Light is the base palette; `.dark` above overrides it when toggled on <html>. */
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   h1,

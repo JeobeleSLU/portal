@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 /**
  * Fonts are loaded with plain `<link>` tags instead of `next/font/google`.
@@ -35,7 +36,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#00236f",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#00236f" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1321" },
+  ],
 };
 
 export default function RootLayout({
@@ -44,8 +48,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    /*
+     * `className` is intentionally absent: the `.dark` class is owned at runtime by
+     * `THEME_BOOT_SCRIPT` plus `ThemeToggle`, and the server cannot know the visitor's
+     * stored choice. `suppressHydrationWarning` covers the resulting one-attribute
+     * difference between the server HTML and the DOM the boot script has already patched.
+     */
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/*
+          Restores the saved theme before the first paint. React never handles this
+          script, so it runs synchronously in <head> — well ahead of the body — which
+          is what stops a light-mode visitor from seeing a dark flash on every load.
+          The server renders no `.dark` class (it cannot know the visitor's choice);
+          this script sets both the class and `color-scheme` before paint, and
+          `suppressHydrationWarning` acknowledges that patched attribute.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={GOOGLE_FONTS_STYLESHEET} />

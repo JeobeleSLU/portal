@@ -15,6 +15,7 @@ import {
 import { Alert, Button, Card, FormField, Input, Spinner } from "@/components/ui";
 import { BrandCrest } from "@/components/portal/brand-crest";
 import { SluMark } from "@/components/portal/slu-mark";
+import { ThemeToggle } from "@/components/portal/theme-toggle";
 import { clientApi } from "@/lib/api";
 import type { LoginRequest } from "@/types/api";
 
@@ -102,6 +103,10 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
+      <div className="flex justify-end px-gutter-mobile pt-space-sm sm:px-gutter">
+        <ThemeToggle />
+      </div>
+
       <main className="flex flex-1 justify-center px-gutter-mobile py-space-md sm:px-gutter lg:items-center lg:py-space-xl">
         <div className="flex w-full max-w-md flex-col gap-space-md lg:max-w-[30rem]">
           <Card

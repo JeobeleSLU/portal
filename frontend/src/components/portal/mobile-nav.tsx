@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { NavList } from "./nav-list";
 import { SignOutButton } from "./sign-out-button";
 import { BrandCrest } from "./brand-crest";
+import { ThemeToggle } from "./theme-toggle";
 
 export interface MobileNavProps {
   capabilities: string[];
@@ -69,6 +70,7 @@ export function MobileNav({ capabilities, open, onClose }: MobileNavProps) {
         <NavList capabilities={capabilities} onNavigate={onClose} />
 
         <div className="border-t border-outline-variant p-space-sm">
+          <ThemeToggle variant="inline" className="mb-space-xs" />
           <SignOutButton fullWidth />
         </div>
       </div>
