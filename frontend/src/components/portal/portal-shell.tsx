@@ -11,7 +11,7 @@ import type { MeResponse } from "@/types/api";
 import { MobileNav } from "./mobile-nav";
 import { NavList } from "./nav-list";
 import { SignOutButton } from "./sign-out-button";
-import { SluMark } from "./slu-mark";
+import { BrandCrest } from "./brand-crest";
 import { PORTAL_MODULES } from "./modules";
 
 export interface PortalShellProps {
@@ -50,9 +50,9 @@ export function PortalShell({ me, children }: PortalShellProps) {
   );
 
   /**
-   * The header search mirrors the Stitch prototype. It searches the module
-   * registry (the only searchable content the client holds) and navigates to
-   * the first match, so the control is real rather than decorative.
+   * The header search covers the module registry (the only searchable content
+   * the client holds) and navigates to the first match, so the control is real
+   * rather than decorative.
    */
   const onSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -96,7 +96,7 @@ export function PortalShell({ me, children }: PortalShellProps) {
             href="/dashboard"
             className="flex items-center gap-space-sm rounded-sm focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none"
           >
-            <SluMark className="size-10 shrink-0 text-primary" />
+            <BrandCrest className="size-10" />
             {!collapsed && (
               <span className="flex flex-col leading-none">
                 <span className="font-display text-headline-sm font-semibold tracking-tight text-primary">
@@ -209,7 +209,7 @@ export function PortalShell({ me, children }: PortalShellProps) {
                 href="/dashboard"
                 className="flex shrink-0 items-center gap-space-xs rounded-sm focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none"
               >
-                <SluMark className="size-8 shrink-0 text-primary" />
+                <BrandCrest className="size-8" />
                 <span className="hidden items-center gap-space-xs sm:flex">
                   <span className="font-display text-headline-sm font-semibold whitespace-nowrap text-on-surface">
                     Saint Louis University

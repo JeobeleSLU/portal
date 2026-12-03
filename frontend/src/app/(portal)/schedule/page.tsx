@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
-import React from "react";
-import { BookOpen, CalendarClock, CalendarDays, MapPin, User } from "lucide-react";
+import React, { useState } from "react";
+import { BookOpen, CalendarClock, CalendarDays, Clock, Grid, List, MapPin, User } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -24,14 +24,14 @@ import { useApi } from "@/lib/useApi";
 import type { ScheduleData, ScheduleEntry } from "@/types/api";
 
 /**
- * Weekly class timetable.
+ * Weekly class timetable with Grid and Roster views.
  *
  * Reads `GET /api/schedule` and renders the `{ data, meta }` envelope as a
- * Monday to Sunday grouped timetable: a load summary, a per-course colour legend,
- * one card per teaching day (time column + course blocks with a coloured left
- * accent) and a course roster table that repeats the same sessions grouped by
- * course. An empty payload with `meta.stale = true` means "nothing synced yet"
- * and is rendered as an empty state with a refresh affordance, never as an error.
+ * Monday to Sunday grouped timetable with a load summary, a per-course colour
+ * legend, a weekly timetable grid (Grid view) or course roster table (Roster view),
+ * and an empty state with refresh affordance when nothing is synced yet.
+ * The grid uses 3px left accent borders per course (substituting for the
+ * prototype's course-type colours since the API exposes no course-type field).
  */
 
 const DAY_ORDER = [
@@ -376,6 +376,181 @@ function ScheduleRow({ entry, accent }: { entry: ScheduleEntry; accent: CourseAc
   );
 }
 
+/** Parse a time string like "09:30:00" or "9:30" into minutes since midnight. Returns null if unparseable. */
+function parseTimeToMinutes(value?: string): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+
+  const match = TIME_PATTERN.exec(trimmed);
+  if (!match) return null;
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (Number.isNaN(hours) || Number.isNaN(minutes) || hours > 23 || minutes > 59) {
+    return null;
+  }
+
+  return hours * 60 + minutes;
+}
+
+/** Format minutes since midnight as "9:30 AM" for the time axis labels. */
+function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return TIME_FORMATTER.format(new Date(Date.UTC(2000, 0, 1, hours, mins)));
+}
+
+/** Fixed time axis: 07:00–20:00 in 30-minute increments (27 slots). */
+function buildTimeSlots(): number[] {
+  const slots: number[] = [];
+  // 07:00 = 420 minutes, 20:00 = 1200 minutes
+  for (let m = 420; m <= 1200; m += 30) {
+    slots.push(m);
+  }
+  return slots;
+}
+
+/** Compute the row span (number of 30-min slots) for a class entry on the fixed axis. */
+function computeRowSpan(entry: ScheduleEntry): number {
+  const start = parseTimeToMinutes(entry.timeStart);
+  const end = parseTimeToMinutes(entry.timeEnd);
+  if (start === null || end === null) return 1;
+  const duration = Math.max(0, end - start);
+  // Round up to nearest 30-minute slot
+  return Math.max(1, Math.ceil(duration / 30));
+}
+
+/** Compute the starting row index (0-based) on the fixed 07:00–20:00 axis. */
+function computeRowStart(entry: ScheduleEntry): number {
+  const start = parseTimeToMinutes(entry.timeStart);
+  if (start === null) return 0;
+  // Clamp to axis bounds: 07:00 (420) to 20:00 (1200)
+  const clamped = Math.max(420, Math.min(1200, start));
+  return Math.floor((clamped - 420) / 30);
+}
+
+/** Weekly timetable grid component — renders a <table> with sticky time column and day headers. */
+function WeeklyTimetableGrid({
+  entries,
+  groups,
+  accents,
+}: {
+  entries: ScheduleEntry[];
+  groups: ReturnType<typeof groupByDay>;
+  accents: Map<string, CourseAccent>;
+}) {
+  const timeSlots = buildTimeSlots();
+  const ROWS = timeSlots.length; // 27 rows (07:00–20:00)
+
+  if (entries.length === 0) {
+    return (
+      <section aria-labelledby="schedule-timetable-heading" className="flex flex-col gap-space-md">
+        <h2 id="schedule-timetable-heading" className="sr-only">Weekly timetable by day</h2>
+        {groups.map((group) => (
+          <Card key={group.key} padding="none" className="overflow-hidden">
+            <CardHeader className="items-center bg-surface-container-low">
+              <CardTitle id={`schedule-day-${group.key}`} className="uppercase tracking-wide">
+                {group.label}
+              </CardTitle>
+              <Badge variant="neutral" size="sm">{classCountLabel(group.entries.length)}</Badge>
+            </CardHeader>
+            <ul aria-labelledby={`schedule-day-${group.key}`} className="divide-y divide-outline-variant">
+              {group.entries.map((entry) => (
+                <ScheduleRow
+                  key={entry.id}
+                  entry={entry}
+                  accent={accents.get(courseKey(entry)) ?? COURSE_ACCENTS[0]}
+                />
+              ))}
+            </ul>
+          </Card>
+        ))}
+      </section>
+    );
+  }
+
+  // Build a 2D grid [row][day] -> { entry, rowSpan } | null
+  // Pre-compute rowSpan and rowStart for each entry
+  type CellInfo = { entry: ScheduleEntry; rowSpan: number } | null;
+  const grid: CellInfo[][] = Array.from({ length: ROWS }, () =>
+    Array.from({ length: DAY_ORDER.length }, () => null)
+  );
+
+  for (const group of groups) {
+    const dayIndex = DAY_ORDER.indexOf(group.key as DayKey);
+    if (dayIndex === -1) continue;
+    for (const entry of group.entries) {
+      const rowStart = computeRowStart(entry);
+      const rowSpan = computeRowSpan(entry);
+      // Only place if within bounds
+      if (rowStart >= 0 && rowStart < ROWS && rowSpan > 0) {
+        const effectiveSpan = Math.min(rowSpan, ROWS - rowStart);
+        grid[rowStart][dayIndex] = { entry, rowSpan: effectiveSpan };
+      }
+    }
+  }
+
+  return (
+    <section aria-labelledby="schedule-timetable-heading" className="overflow-x-auto">
+      <h2 id="schedule-timetable-heading" className="sr-only">Weekly timetable grid</h2>
+      <table className="w-full min-w-max border-collapse" role="table">
+        <caption className="sr-only">Weekly class timetable, Monday through Sunday</caption>
+        <thead>
+          <tr className="bg-surface-container-low border-b border-outline-variant">
+            <th scope="col" className="sticky left-0 z-10 w-24 px-2 py-1.5 text-left text-label-sm font-semibold text-on-surface-variant border-r border-outline-variant">
+              Time
+            </th>
+            {DAY_ORDER.map((day) => (
+              <th
+                key={day}
+                scope="col"
+                className="sticky top-0 z-10 px-2 py-1.5 text-center text-label-sm font-semibold text-on-surface-variant border-r border-outline-variant bg-surface-container-low"
+                style={{ minWidth: '140px' }}
+              >
+                {DAY_ABBREVIATIONS[day]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {timeSlots.map((slotMinutes, rowIndex) => (
+            <tr key={slotMinutes} className="border-b border-outline-variant/50">
+              <th scope="row" className="sticky left-0 z-10 w-24 px-2 py-1 text-right text-label-sm font-mono font-tabular text-on-surface-variant border-r border-outline-variant bg-surface-container-low">
+                {formatMinutes(slotMinutes)}
+              </th>
+              {DAY_ORDER.map((day, dayIndex) => {
+                const cell = grid[rowIndex][dayIndex];
+                if (!cell) {
+                  return (
+                    <td key={day} className="min-h-15 p-1 border-r border-outline-variant/60 align-top" />
+                  );
+                }
+                const { entry, rowSpan } = cell;
+                const accent = accents.get(courseKey(entry)) ?? COURSE_ACCENTS[0];
+                return (
+                  <td
+                    key={day}
+                    rowSpan={rowSpan}
+                    className="min-h-15 p-1 border-r border-outline-variant/60 align-top"
+                  >
+                    <div className={cn("h-full rounded-lg bg-surface-container border-l-3 p-2", accent.bar)}>
+                      <p className="font-mono text-label-sm font-semibold text-on-surface">{entry.courseCode?.trim() ?? "Uncoded"}</p>
+                      {entry.courseTitle?.trim() && <p className="text-body-sm text-on-surface-variant truncate">{entry.courseTitle.trim()}</p>}
+                      <p className="mt-1 flex items-center gap-1 text-label-sm font-mono font-tabular text-on-surface-variant"><Clock aria-hidden="true" className="size-3 text-secondary" />{formatTimeRange(entry) ?? "Time to be confirmed"}</p>
+                      {entry.room?.trim() && <p className="mt-1 flex items-center gap-1 text-label-sm text-on-surface-variant"><MapPin aria-hidden="true" className="size-3 text-secondary" />{entry.room.trim()}</p>}
+                    </div>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export default function SchedulePage() {
   // Shared single-fetch contract: 401 redirects to /login?redirect=<path> (preserved, so the
   // student lands back here after signing in), 501 becomes status "disabled" rather than an
@@ -389,6 +564,9 @@ export default function SchedulePage() {
   const hasSchedule = groups.length > 0;
   const teachingDays = groups.filter((group) => group.key !== UNSCHEDULED_KEY).length;
 
+  // View toggle state — Grid or Roster presentation
+  const [viewMode, setViewMode] = useState<"grid" | "roster">("grid");
+
   return (
     <div className="flex flex-col gap-space-lg">
       <PageHeader
@@ -400,6 +578,37 @@ export default function SchedulePage() {
 
       <div className="flex flex-wrap items-center justify-between gap-space-sm">
         <StaleBadge meta={meta} />
+        {/* View toggle — switch between Grid and Roster */}
+        <div className="flex items-center gap-space-xs bg-surface-container-low rounded-lg p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-1.5 rounded font-label-sm text-label-sm font-semibold transition-all",
+              viewMode === "grid"
+                ? "bg-primary-container text-on-primary-container shadow-sm"
+                : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+            )}
+            aria-pressed={viewMode === "grid"}
+          >
+            <Grid aria-hidden="true" className="size-4" />
+            <span>Timetable</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("roster")}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-1.5 rounded font-label-sm text-label-sm font-semibold transition-all",
+              viewMode === "roster"
+                ? "bg-primary-container text-on-primary-container shadow-sm"
+                : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+            )}
+            aria-pressed={viewMode === "roster"}
+          >
+            <List aria-hidden="true" className="size-4" />
+            <span>Roster</span>
+          </button>
+        </div>
       </div>
 
       <p aria-live="polite" aria-busy={loading} className="sr-only">
@@ -482,69 +691,39 @@ export default function SchedulePage() {
               </ul>
             </Card>
 
-            {/* Timetable: one card per teaching day, time column on the left. */}
-            <section
-              aria-labelledby="schedule-timetable-heading"
-              className="flex flex-col gap-space-md"
-            >
-              <h2 id="schedule-timetable-heading" className="sr-only">
-                Weekly timetable by day
-              </h2>
-              {groups.map((group) => (
-                <Card key={group.key} padding="none" className="overflow-hidden">
-                  <CardHeader className="items-center bg-surface-container-low">
-                    <CardTitle
-                      id={`schedule-day-${group.key}`}
-                      className="uppercase tracking-wide"
-                    >
-                      {group.label}
-                    </CardTitle>
-                    <Badge variant="neutral" size="sm">
-                      {classCountLabel(group.entries.length)}
-                    </Badge>
-                  </CardHeader>
-                  <ul
-                    aria-labelledby={`schedule-day-${group.key}`}
-                    className="divide-y divide-outline-variant"
-                  >
-                    {group.entries.map((entry) => (
-                      <ScheduleRow
-                        key={entry.id}
-                        entry={entry}
-                        accent={accents.get(courseKey(entry)) ?? COURSE_ACCENTS[0]}
-                      />
-                    ))}
-                  </ul>
-                </Card>
-              ))}
-            </section>
+            {/* Grid view — weekly timetable table */}
+            {viewMode === "grid" && (
+              <WeeklyTimetableGrid entries={entries} groups={groups} accents={accents} />
+            )}
 
-            {/* Course roster — the prototype's second view: the same sessions grouped by course. */}
-            <section aria-labelledby="schedule-roster-heading">
-              <Card padding="none" className="overflow-hidden">
-                <CardHeader className="items-center">
-                  <div className="min-w-0">
-                    <CardTitle id="schedule-roster-heading">Course roster</CardTitle>
-                    <p className="mt-space-xs text-body-sm text-on-surface-variant">
-                      The same sessions grouped by course, with venue and faculty in charge.
+            {/* Roster view — the prototype's second view: the same sessions grouped by course. */}
+            {viewMode === "roster" && (
+              <section aria-labelledby="schedule-roster-heading">
+                <Card padding="none" className="overflow-hidden">
+                  <CardHeader className="items-center">
+                    <div className="min-w-0">
+                      <CardTitle id="schedule-roster-heading">Course roster</CardTitle>
+                      <p className="mt-space-xs text-body-sm text-on-surface-variant">
+                        The same sessions grouped by course, with venue and faculty in charge.
+                      </p>
+                    </div>
+                  </CardHeader>
+                  <DataTable
+                    className="rounded-none border-0"
+                    caption="Enrolled courses with weekly schedule, venue and faculty in charge"
+                    columns={ROSTER_COLUMNS}
+                    data={courseRows}
+                    keyExtractor={(row) => row.key}
+                  />
+                  <CardFooter className="bg-surface-container-low">
+                    <p className="text-body-sm text-on-surface-variant">Total enrolled load</p>
+                    <p className="font-mono text-data-tabular font-semibold text-primary">
+                      {`${courseCountLabel(courseRows.length)} \u00b7 ${classCountLabel(entries.length)}`}
                     </p>
-                  </div>
-                </CardHeader>
-                <DataTable
-                  className="rounded-none border-0"
-                  caption="Enrolled courses with weekly schedule, venue and faculty in charge"
-                  columns={ROSTER_COLUMNS}
-                  data={courseRows}
-                  keyExtractor={(row) => row.key}
-                />
-                <CardFooter className="bg-surface-container-low">
-                  <p className="text-body-sm text-on-surface-variant">Total enrolled load</p>
-                  <p className="font-mono text-data-tabular font-semibold text-primary">
-                    {`${courseCountLabel(courseRows.length)} \u00b7 ${classCountLabel(entries.length)}`}
-                  </p>
-                </CardFooter>
-              </Card>
-            </section>
+                  </CardFooter>
+                </Card>
+              </section>
+            )}
           </>
         )}
       </div>

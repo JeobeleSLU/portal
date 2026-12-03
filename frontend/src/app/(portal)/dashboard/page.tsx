@@ -27,8 +27,10 @@ import {
   Spinner,
   StatCard,
   StaleBadge,
+  Switch,
   type Column,
 } from "@/components/ui";
+import { usePersistentBoolean } from "@/lib/use-persistent-boolean";
 import { ApiError, clientApi } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatAverage, formatCurrency, formatDate, formatUnits } from "@/lib/format";
@@ -242,6 +244,11 @@ export default function DashboardPage() {
     };
   }, [snapshot]);
 
+  const [showDeansList, setShowDeansList] = usePersistentBoolean(
+    "slu.dashboard.deansList",
+    false
+  );
+
   if (snapshot === null) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -370,6 +377,16 @@ export default function DashboardPage() {
           </div>
         </Alert>
       )}
+
+      <div className="flex items-center gap-space-md" role="group" aria-label="Dashboard display options">
+        <Switch
+          id="deans-lister-toggle"
+          label="Dean&rsquo;s Lister"
+          description="Show or hide the Dean&rsquo;s List panel in the sidebar"
+          checked={showDeansList}
+          onCheckedChange={setShowDeansList}
+        />
+      </div>
 
       <section
         aria-label="Academic summary"
@@ -667,34 +684,36 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-space-sm">
-                <Award aria-hidden="true" className="size-5 text-gold" />
-                Dean&rsquo;s List
-              </CardTitle>
-              {latestHonour && (
-                <span className="rounded-sm bg-surface-container px-space-sm py-0.5 font-mono text-data-code text-secondary">
-                  {compactSemester(latestHonour.semester)}
+          {showDeansList && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-space-sm">
+                  <Award aria-hidden="true" className="size-5 text-gold" />
+                  Dean&rsquo;s List
+                </CardTitle>
+                {latestHonour && (
+                  <span className="rounded-sm bg-surface-container px-space-sm py-0.5 font-mono text-data-code text-secondary">
+                    {compactSemester(latestHonour.semester)}
+                  </span>
+                )}
+              </CardHeader>
+              <CardContent className="p-0" style={{ padding: 0 }}>
+                <DataTable
+                  columns={deanListColumns}
+                  data={deanList}
+                  keyExtractor={(entry) => entry.id}
+                  caption="Dean's List recognition per semester"
+                  emptyMessage="No Dean's List entries on record."
+                  className="rounded-none border-0 border-t border-outline-variant shadow-none"
+                />
+              </CardContent>
+              <CardFooter>
+                <span className="text-body-sm text-on-surface-variant">
+                  {deanList.length} semester{deanList.length === 1 ? "" : "s"} recognised
                 </span>
-              )}
-            </CardHeader>
-            <CardContent className="p-0" style={{ padding: 0 }}>
-              <DataTable
-                columns={deanListColumns}
-                data={deanList}
-                keyExtractor={(entry) => entry.id}
-                caption="Dean's List recognition per semester"
-                emptyMessage="No Dean's List entries on record."
-                className="rounded-none border-0 border-t border-outline-variant shadow-none"
-              />
-            </CardContent>
-            <CardFooter>
-              <span className="text-body-sm text-on-surface-variant">
-                {deanList.length} semester{deanList.length === 1 ? "" : "s"} recognised
-              </span>
-            </CardFooter>
-          </Card>
+              </CardFooter>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>

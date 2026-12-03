@@ -73,12 +73,30 @@ services:
         # Baked into the Next.js rewrite at build time (container-network host).
         NEXT_PUBLIC_API_BASE_URL: http://backend:8080
     container_name: portal-frontend
+    # WORKAROUND: Docker Desktop's embedded DNS forwarder (127.0.0.11 -> host 192.168.65.7)
+    # fails to resolve external names in this environment, so the container cannot reach
+    # npm registry and the build times out. Pinning public resolvers makes the build work.
+    # Remove this block if your Docker DNS is healthy.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://backend:8080
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
       - backend
+    networks:
+      - portal-network
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: portal-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - frontend
     networks:
       - portal-network
 

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 import { NavList } from "./nav-list";
 import { SignOutButton } from "./sign-out-button";
-import { SluMark } from "./slu-mark";
+import { BrandCrest } from "./brand-crest";
 
 export interface MobileNavProps {
   capabilities: string[];
@@ -53,7 +53,7 @@ export function MobileNav({ capabilities, open, onClose }: MobileNavProps) {
       >
         <div className="flex h-16 items-center justify-between border-b border-outline-variant px-space-md">
           <span className="flex items-center gap-space-sm">
-            <SluMark className="size-8 text-primary" />
+            <BrandCrest className="size-8" />
             <span className="font-display text-headline-sm text-primary">SLU Portal</span>
           </span>
           <button

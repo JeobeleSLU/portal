@@ -22,3 +22,4 @@ export { StatCard, type StatCardProps } from "./stat-card";
 export { DataTable, type Column, type ColumnAlign, type DataTableProps } from "./data-table";
 export { StaleBadge, type StaleBadgeProps } from "./stale-badge";
 export { RefreshButton, type RefreshButtonProps } from "./refresh-button";
+export { Switch, type SwitchProps } from "./switch";

@@ -13,6 +13,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { Alert, Button, Card, FormField, Input, Spinner } from "@/components/ui";
+import { BrandCrest } from "@/components/portal/brand-crest";
 import { SluMark } from "@/components/portal/slu-mark";
 import { clientApi } from "@/lib/api";
 import type { LoginRequest } from "@/types/api";
@@ -38,7 +39,7 @@ export default function LoginPage() {
 }
 
 /**
- * Ancillary signposting from the Stitch prototype.
+ * Ancillary signposting rendered beneath the sign-in form.
  *
  * Rendered as plain information rather than `href="#"` links: the portal ships no activation or
  * help-desk routes, and a dead link is worse than a clearly labelled panel.
@@ -111,9 +112,9 @@ function LoginForm() {
             {/* Institutional identity header */}
             <header className="flex flex-col gap-space-sm">
               <div className="flex items-center gap-space-sm lg:flex-col lg:items-center lg:gap-space-xs lg:text-center">
-                <SluMark
+                <BrandCrest
                   title="Saint Louis University seal"
-                  className="size-11 shrink-0 text-primary lg:size-16"
+                  className="size-11 shrink-0 lg:size-16"
                 />
                 <div className="flex min-w-0 flex-col lg:items-center">
                   <span className="text-label-sm uppercase tracking-widest text-secondary">

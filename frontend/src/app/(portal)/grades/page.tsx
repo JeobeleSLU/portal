@@ -18,6 +18,7 @@ import {
 import { clientApi } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatUnits } from "@/lib/format";
+import { usePersistentBoolean } from "@/lib/use-persistent-boolean";
 import { GradesData, GradeRecord, GradeStatus } from "@/types/api";
 import {
   Alert,
@@ -33,6 +34,7 @@ import {
   PageHeader,
   Spinner,
   StaleBadge,
+  Switch,
   type BadgeVariant,
   type Column,
 } from "@/components/ui";
@@ -77,8 +79,22 @@ const SELECT_CLASSES =
 const LINK_BUTTON_CLASSES =
   "inline-flex items-center gap-1 rounded-sm border border-outline-variant bg-surface-container-lowest px-2 py-1 text-label-md font-medium text-primary shadow-surface transition-colors hover:bg-surface-container-low focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none";
 
-function GradeValue({ value, emphasise = false }: { value?: string; emphasise?: boolean }) {
+function GradeValue({
+  value,
+  emphasise = false,
+  hidden = false,
+}: { value?: string; emphasise?: boolean; hidden?: boolean }) {
   if (!value) return EMPTY_CELL;
+  if (hidden) {
+    return (
+      <span
+        className="inline-block rounded-sm px-1.5 py-0.5 font-mono text-data-tabular font-bold text-on-surface-variant"
+        aria-label="Grade hidden"
+      >
+        •••
+      </span>
+    );
+  }
   return (
     <span
       className={cn(
@@ -165,14 +181,14 @@ const COLUMNS: Column<GradeRecord>[] = [
     mobileHidden: true,
     className: "hidden lg:table-cell",
     headerClassName: "hidden lg:table-cell",
-    render: (record) => <GradeValue value={record.prelimGrade} />,
+    render: (record) => <GradeValue value={record.prelimGrade} hidden={hideGrades} />,
   },
   {
     key: "midtermGrade",
     header: "Midterm",
     align: "center",
     numeric: true,
-    render: (record) => <GradeValue value={record.midtermGrade} />,
+    render: (record) => <GradeValue value={record.midtermGrade} hidden={hideGrades} />,
   },
   {
     key: "tentativeFinalGrade",
@@ -182,14 +198,16 @@ const COLUMNS: Column<GradeRecord>[] = [
     mobileHidden: true,
     className: "hidden lg:table-cell",
     headerClassName: "hidden lg:table-cell",
-    render: (record) => <GradeValue value={record.tentativeFinalGrade} />,
+    render: (record) =>
+      <GradeValue value={record.tentativeFinalGrade} hidden={hideGrades} />,
   },
   {
     key: "finalGrade",
     header: "Final Grade",
     align: "center",
     numeric: true,
-    render: (record) => <GradeValue value={record.finalGrade} emphasise />,
+    render: (record) =>
+      <GradeValue value={record.finalGrade} emphasise hidden={hideGrades} />,
   },
   {
     key: "gradeStatus",
@@ -231,6 +249,7 @@ export default function GradesPage() {
   const [meta, setMeta] = React.useState<GradesMeta | null>(null);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<GradeStatus | "ALL">("ALL");
+  const [hideGrades, setHideGrades] = usePersistentBoolean("slu.grades.hide", true);
 
   React.useEffect(() => {
     clientApi.get<GradesResponse>("/grades")
@@ -340,15 +359,23 @@ export default function GradesPage() {
         title="Academic Grades & Assessment"
         subtitle="Midterm and final evaluation reports for enrolled courses"
         actions={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleRefresh}
-            loading={loading}
-            leftIcon={<RefreshCw aria-hidden="true" className="size-4" />}
-          >
-            Refresh
-          </Button>
+          <div className="flex items-center gap-space-sm">
+            <Switch
+              checked={hideGrades}
+              onCheckedChange={setHideGrades}
+              label="Hide grades"
+              description="Mask all grade values"
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleRefresh}
+              loading={loading}
+              leftIcon={<RefreshCw aria-hidden="true" className="size-4" />}
+            >
+              Refresh
+            </Button>
+          </div>
         }
       />
 
