@@ -148,7 +148,8 @@ function MetricCard({
   );
 }
 
-const COLUMNS: Column<GradeRecord>[] = [
+function buildGradeColumns(hidden: boolean): Column<GradeRecord>[] {
+  return [
   {
     key: "courseNumber",
     header: "Subject Code",
@@ -181,14 +182,14 @@ const COLUMNS: Column<GradeRecord>[] = [
     mobileHidden: true,
     className: "hidden lg:table-cell",
     headerClassName: "hidden lg:table-cell",
-    render: (record) => <GradeValue value={record.prelimGrade} hidden={hideGrades} />,
+    render: (record) => <GradeValue value={record.prelimGrade} hidden={hidden} />,
   },
   {
     key: "midtermGrade",
     header: "Midterm",
     align: "center",
     numeric: true,
-    render: (record) => <GradeValue value={record.midtermGrade} hidden={hideGrades} />,
+    render: (record) => <GradeValue value={record.midtermGrade} hidden={hidden} />,
   },
   {
     key: "tentativeFinalGrade",
@@ -199,7 +200,7 @@ const COLUMNS: Column<GradeRecord>[] = [
     className: "hidden lg:table-cell",
     headerClassName: "hidden lg:table-cell",
     render: (record) =>
-      <GradeValue value={record.tentativeFinalGrade} hidden={hideGrades} />,
+      <GradeValue value={record.tentativeFinalGrade} hidden={hidden} />,
   },
   {
     key: "finalGrade",
@@ -207,7 +208,7 @@ const COLUMNS: Column<GradeRecord>[] = [
     align: "center",
     numeric: true,
     render: (record) =>
-      <GradeValue value={record.finalGrade} emphasise hidden={hideGrades} />,
+      <GradeValue value={record.finalGrade} emphasise hidden={hidden} />,
   },
   {
     key: "gradeStatus",
@@ -240,7 +241,8 @@ const COLUMNS: Column<GradeRecord>[] = [
     render: (record) =>
       record.evaluationUrl ? <EvaluateLink href={record.evaluationUrl} /> : EMPTY_CELL,
   },
-];
+  ];
+}
 
 export default function GradesPage() {
   const [data, setData] = React.useState<GradesData | null>(null);
@@ -250,6 +252,8 @@ export default function GradesPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<GradeStatus | "ALL">("ALL");
   const [hideGrades, setHideGrades] = usePersistentBoolean("slu.grades.hide", true);
+
+  const COLUMNS = buildGradeColumns(hideGrades);
 
   React.useEffect(() => {
     clientApi.get<GradesResponse>("/grades")
