@@ -22,7 +22,7 @@ public class OpenApiConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
                 .servers(List.of(
-                        new Server().url("http://localhost:8080").description("Development server"),
+                        new Server().url("http://localhost:49152").description("Development server"),
                         new Server().url("https://api.portal.example.com").description("Production server")
                 ))
                 .info(new Info()

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Portal Frontend + Backend Integration', () => {
   test('backend health endpoint is UP', async ({ request }) => {
-    const response = await request.get('http://localhost:8081/actuator/health');
+    const response = await request.get('http://localhost:49152/actuator/health');
     expect(response.ok()).toBeTruthy();
     const body = await response.json();
     expect(body.status).toBe('UP');
@@ -18,12 +18,12 @@ test.describe('Portal Frontend + Backend Integration', () => {
   });
 
   test('unauthenticated /api/me returns 401/403', async ({ request }) => {
-    const response = await request.get('http://localhost:8081/api/me');
+    const response = await request.get('http://localhost:49152/api/me');
     expect([401, 403]).toContain(response.status());
   });
 
   test('CORS allows frontend origin', async ({ request }) => {
-    const response = await request.get('http://localhost:8081/actuator/health', {
+    const response = await request.get('http://localhost:49152/actuator/health', {
       headers: { 'Origin': 'http://localhost:3001' },
     });
     expect(response.ok()).toBeTruthy();

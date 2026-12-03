@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { parseResponse } from "./api";
 
-const API_HOST = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080";
+const API_HOST = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:49152";
 
 /**
  * Server-side fetch that forwards the session cookie to the backend.

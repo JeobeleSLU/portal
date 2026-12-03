@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 // Base URL of the backend API (host only, the `/api` prefix is added below).
-const apiHost = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080';
+const apiHost = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:49152';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

@@ -67,7 +67,7 @@ async function signIn(page: Page): Promise<void> {
   if (outcome === 'timeout') {
     throw new Error(
       'Sign-in neither reached /dashboard nor showed a form error within 90s. Check that the ' +
-        'frontend (:3001) and backend (:8081) containers are running, then retry.'
+        'frontend (:3001) and backend (:49152) containers are running, then retry.'
     );
   }
 }
