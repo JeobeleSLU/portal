@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -136,6 +137,33 @@ export default function DashboardPage() {
   const [snapshot, setSnapshot] = React.useState<DashboardSnapshot | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [reloadToken, setReloadToken] = React.useState(0);
+  const [autoSyncing, setAutoSyncing] = React.useState(false);
+  const [autoSyncError, setAutoSyncError] = React.useState<string | null>(null);
+  const [autoSynced, setAutoSynced] = React.useState(false);
+  const router = useRouter();
+
+  /** Scrapes the legacy portal and persists a fresh snapshot. Non-fatal: a down portal
+   *  is reported to the user instead of breaking the login/dashboard flow. */
+  const autoSync = React.useCallback(async () => {
+    setAutoSyncing(true);
+    setAutoSyncError(null);
+    try {
+      await clientApi.post<{}>("/sync", {});
+      router.refresh();
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 502) {
+        setAutoSyncError(
+          "The legacy portal is down. Please try again later.",
+        );
+      } else {
+        setAutoSyncError(
+          err instanceof Error ? err.message : "Sync failed. Please try again.",
+        );
+      }
+    } finally {
+      setAutoSyncing(false);
+    }
+  }, [router]);
 
   React.useEffect(() => {
     let active = true;
@@ -172,6 +200,17 @@ export default function DashboardPage() {
           ? "The portal data could not be loaded. Sign in again or run a sync."
           : null
       );
+
+      // Auto-sync on first login or whenever the student has no snapshot yet, so the
+      // user is never forced to click sync just because they have no data. Guarded to
+      // run at most once per page load so a sync that still yields empty data cannot
+      // retrigger itself through router.refresh().
+      const coreEmpty =
+        !dashboard && !grades && !transcript && !curriculum;
+      if (coreEmpty && !autoSynced) {
+        setAutoSynced(true);
+        void autoSync();
+      }
     };
 
     void load();
@@ -179,7 +218,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [reloadToken]);
+  }, [reloadToken, autoSync]);
 
   const derived = React.useMemo(() => {
     const data = snapshot ?? EMPTY_SNAPSHOT;
@@ -376,6 +415,19 @@ export default function DashboardPage() {
             </Button>
           </div>
         </Alert>
+      )}
+
+      {autoSyncError && (
+        <Alert variant="danger" title="Sync unavailable">
+          {autoSyncError}
+        </Alert>
+      )}
+
+      {autoSyncing && (
+        <div className="flex items-center gap-space-sm text-body-sm text-on-surface-variant">
+          <Spinner size="sm" label="Syncing portal data" />
+          <span>Syncing portal data in the background…</span>
+        </div>
       )}
 
       <div className="flex items-center gap-space-md" role="group" aria-label="Dashboard display options">

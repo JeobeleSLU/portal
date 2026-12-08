@@ -1,5 +1,7 @@
 package com.bitlag.portal.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,8 @@ import java.util.Map;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private static final String BASE_TYPE_URI = "https://portal.example.com/errors/";
 
@@ -96,8 +100,7 @@ public class GlobalExceptionHandler {
         problem.setTitle("Internal Server Error");
         problem.setProperty("timestamp", Instant.now());
         problem.setProperty("path", request.getDescription(false).replace("uri=", ""));
-        // Log the full exception for debugging
-        ex.printStackTrace();
+        log.error("Unexpected error handling request {}", request.getDescription(false), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
     }
 }
