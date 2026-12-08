@@ -27,7 +27,7 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile.native
+      dockerfile: Dockerfile
     container_name: portal-backend
     # WORKAROUND: Docker Desktop's embedded DNS forwarder (127.0.0.11 -> host 192.168.65.7)
     # fails to resolve external names in this environment, so the container cannot reach
