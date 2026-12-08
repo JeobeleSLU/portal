@@ -67,6 +67,14 @@ RUN --mount=type=cache,target=/root/.m2 \
 # installing shadow-utils into the minimal base image.
 FROM oraclelinux:9-slim
 
+# Install CA certs so the native executable can reach portal.slu.edu.ph
+# (which serves an incomplete certificate chain). Run as root so we can
+# write to /etc/pki, then drop back to the unprivileged user.
+USER root
+RUN microdnf install -y ca-certificates curl openssl \
+    && update-ca-trust extract \
+    && microdnf clean all
+
 WORKDIR /app
 COPY --from=build /app/target/portal /app/portal
 
