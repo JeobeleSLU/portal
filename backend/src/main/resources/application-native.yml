@@ -1,0 +1,39 @@
+# ============================================================================
+# Native Image Production Profile
+# ============================================================================
+# Activated when running the GraalVM native executable with
+#   -Dspring.profiles.active=native
+# or via SPRING_PROFILES_ACTIVE=native environment variable.
+# ============================================================================
+
+spring:
+  application:
+    name: portal-wrapper-native
+
+server:
+  port: ${BACKEND_PORT:8080}
+  servlet:
+    context-path: /
+
+# Production: stricter session cookie settings
+server.servlet.session.cookie:
+  name: SESSION
+  http-only: true
+  same-site: lax
+  secure: ${SERVER_SERVLET_SESSION_COOKIE_SECURE:true}
+  path: /
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    com.bitlag.portal: INFO
+    org.springframework.web.client: WARN
+    org.hibernate.SQL: WARN
