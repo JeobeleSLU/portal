@@ -85,7 +85,9 @@ public class TranscriptParser implements ModuleParser<TranscriptData> {
                 GradeStatus status = GradeStatus.GRADED;
                 if (grade.equalsIgnoreCase("(In Progress)") || grade.contains("In Progress")) {
                     status = GradeStatus.IN_PROGRESS;
-                } else if (grade.equalsIgnoreCase("P") || grade.equalsIgnoreCase("PENDING")) {
+                } else if (grade.equalsIgnoreCase("PENDING")) {
+                    // "PENDING" means the grade has not been released yet (faculty evaluation outstanding).
+                    // "P" means Passed and stays GRADED (default).
                     status = GradeStatus.PENDING_EVALUATION;
                 }
 

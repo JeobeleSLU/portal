@@ -228,6 +228,21 @@
     --color-on-tertiary-container: #3e2400;
     --color-surface-tint: #adc6ff;
     --color-error: #ffb4ab;
+    /* Dark mode status colors — badges/chips must stay readable on dark surfaces.
+     * Light mode uses light backgrounds + dark text; dark mode inverts so text has
+     * contrast against the dark surface. */
+    --color-success: #34d399;
+    --color-success-bg: #064e3b;
+    --color-success-border: #065f46;
+    --color-warning: #fbbf24;
+    --color-warning-bg: #451a03;
+    --color-warning-border: #78350f;
+    --color-danger: #fca5a5;
+    --color-danger-bg: #450a0a;
+    --color-danger-border: #7f1d1d;
+    --color-info: #bfdbfe;
+    --color-info-bg: #1e3a8a;
+    --color-info-border: #1e40af;
   }
 
   /* Light is the base palette; `.dark` above overrides it when toggled on <html>. */
