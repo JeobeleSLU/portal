@@ -115,12 +115,46 @@ jobs:
           build-args: NEXT_PUBLIC_API_BASE_URL=http://backend:8080
 
   # ------------------------------------------------------------------
+  # Publish native backend image to GHCR (pre-built for fast deploys)
+  # ------------------------------------------------------------------
+  publish-native-backend:
+    name: publish-native-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [backend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push native backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile.native
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/portal-backend:native
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ------------------------------------------------------------------
   # Aggregate CI result
   # ------------------------------------------------------------------
   ci-status:
     name: ci-status
     runs-on: ubuntu-latest
-    needs: [backend, frontend, docker]
+    needs: [backend, frontend, docker, publish-native-backend]
     if: always()
 
     steps:
@@ -128,11 +162,13 @@ jobs:
         run: |
           if [[ "${{ needs.backend.result }}" == "success" && \
                 "${{ needs.frontend.result }}" == "success" && \
-                "${{ needs.docker.result }}" == "success" ]]; then
+                "${{ needs.docker.result }}" == "success" && \
+                ( "${{ needs.publish-native-backend.result }}" == "success" || \
+                  "${{ needs.publish-native-backend.result }}" == "skipped" ) ]]; then
             echo "CI_PASSED=true" >> $GITHUB_ENV
             echo "✅ All CI jobs passed"
           else
             echo "CI_PASSED=false" >> $GITHUB_ENV
-            echo "❌ CI failed: backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }} docker=${{ needs.docker.result }}"
+            echo "❌ CI failed: backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }} docker=${{ needs.docker.result }} native=${{ needs.publish-native-backend.result }}"
             exit 1
           fi
