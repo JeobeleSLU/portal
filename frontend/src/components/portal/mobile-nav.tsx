@@ -50,7 +50,7 @@ export function MobileNav({ capabilities, open, onClose }: MobileNavProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Portal navigation"
-        className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-outline-variant bg-surface-container-lowest shadow-popover"
+        className="absolute inset-y-0 left-0 flex w-64 max-w-[85vw] flex-col border-r border-outline-variant bg-surface-container-lowest shadow-popover"
       >
         <div className="flex h-16 items-center justify-between border-b border-outline-variant px-space-md">
           <span className="flex items-center gap-space-sm">

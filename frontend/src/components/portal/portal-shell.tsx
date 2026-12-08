@@ -84,7 +84,7 @@ export function PortalShell({ me, children }: PortalShellProps) {
         aria-label="Sidebar"
         className={cn(
           "fixed inset-y-0 left-0 z-40 hidden flex-col bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-[width] duration-200 lg:flex",
-          collapsed ? "w-[4.5rem]" : "w-72"
+          collapsed ? "w-[4.5rem]" : "w-64"
         )}
       >
         <div
@@ -191,7 +191,7 @@ export function PortalShell({ me, children }: PortalShellProps) {
       <div
         className={cn(
           "flex min-h-screen flex-col transition-[padding] duration-200",
-          collapsed ? "lg:pl-[4.5rem]" : "lg:pl-72"
+          collapsed ? "lg:pl-[4.5rem]" : "lg:pl-64"
         )}
       >
         <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur">
@@ -230,7 +230,7 @@ export function PortalShell({ me, children }: PortalShellProps) {
               <form
                 role="search"
                 onSubmit={onSearchSubmit}
-                className="relative hidden max-w-md flex-1 md:block"
+                className="relative hidden max-w-md flex-1 sm:block"
               >
                 <Search
                   aria-hidden="true"
