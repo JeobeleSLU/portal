@@ -253,6 +253,24 @@
     background-color: var(--color-secondary-container);
     color: var(--color-primary);
   }
+
+  ::-moz-selection {
+    background-color: var(--color-secondary-container);
+    color: var(--color-primary);
+  }
+
+  /* Dark mode selection — high contrast so highlighted text stays readable
+   * on dark surfaces. Uses the primary container (medium blue) as the
+   * highlight background and on-surface (light) as the text colour. */
+  .dark ::selection {
+    background-color: var(--color-primary-container);
+    color: var(--color-on-surface);
+  }
+
+  .dark ::-moz-selection {
+    background-color: var(--color-primary-container);
+    color: var(--color-on-surface);
+  }
 }
 
 @layer utilities {
