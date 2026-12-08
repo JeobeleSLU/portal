@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { BookOpen, CalendarClock, CalendarDays, Clock, Grid, List, MapPin, User } from "lucide-react";
