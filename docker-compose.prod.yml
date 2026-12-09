@@ -1,7 +1,9 @@
 services:
   backend:
     # Pre-built native image from CI (GHCR). No local GraalVM build needed.
-    image: ghcr.io/${{ github.repository_owner }}/portal-backend:native
+    # NOTE: Compose uses ${VAR} interpolation, not GitHub Actions ${{ }} syntax.
+    # GHCR image paths must be lowercase, so the default is lowercased.
+    image: ghcr.io/${GHCR_OWNER:-jeobeleslu}/portal-backend:native
     container_name: portal-backend-native
     dns:
       - 1.1.1.1

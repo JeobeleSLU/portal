@@ -124,6 +124,12 @@ jobs:
     needs: [backend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
+    # OCI/Docker image repositories must be lowercase, but GitHub org names
+    # ("JeobeleSLU") are case-preserving. Normalise the owner so the pushed
+    # tag matches what docker-compose.prod.yml pulls.
+    env:
+      IMAGE_TAG: ghcr.io/${{ toLower(github.repository_owner) }}/portal-backend:native
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -144,7 +150,7 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile.native
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/portal-backend:native
+          tags: ${{ env.IMAGE_TAG }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
