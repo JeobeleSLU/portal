@@ -334,10 +334,10 @@ public class DataInitializer implements CommandLineRunner {
                     .build());
 
             transcriptCourseRepository.saveAll(List.of(
-                    transcriptCourse(student, fetchedAt, term, "COMPUTER PROGRAMMING 1 (LEC)", "1.75", "2.0"),
-                    transcriptCourse(student, fetchedAt, term, "COMPUTER PROGRAMMING 1 (LAB)", "1.50", "1.0"),
-                    transcriptCourse(student, fetchedAt, term, "MATHEMATICS IN THE MODERN WORLD", "1.25", "3.0"),
-                    transcriptCourse(student, fetchedAt, term, "UNDERSTANDING THE SELF", "1.50", "3.0")));
+                    transcriptCourse(student, fetchedAt, term, "COMPUTER PROGRAMMING 1 (LEC)", "99", "2.0"),
+                    transcriptCourse(student, fetchedAt, term, "COMPUTER PROGRAMMING 1 (LAB)", "99", "1.0"),
+                    transcriptCourse(student, fetchedAt, term, "MATHEMATICS IN THE MODERN WORLD", "99", "3.0"),
+                    transcriptCourse(student, fetchedAt, term, "UNDERSTANDING THE SELF", "99", "3.0")));
         }
     }
 
