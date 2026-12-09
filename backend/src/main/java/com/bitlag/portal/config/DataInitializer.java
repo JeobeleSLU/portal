@@ -210,21 +210,21 @@ public class DataInitializer implements CommandLineRunner {
     // ---------------------------------------------------------------------
 
     private void seedGrades(Student student, Instant fetchedAt) {
-        // Faculty-evaluation deadline; PortalMapper.earliestDeadline surfaces the minimum of these.
-        LocalDate deadline = LocalDate.now().plusDays(14);
+        // Demo grades are all 99 and already graded — no pending faculty evaluation.
+        String g = "99";
         List<GradeRecordEntity> records = List.of(
-                grade(student, fetchedAt, "IT411-A", "IT 411", "3.0", "1.50", "1.75", null, deadline),
-                grade(student, fetchedAt, "IT412-A", "IT 412", "3.0", "1.25", "1.25", null, deadline),
-                grade(student, fetchedAt, "FL1-A", "FOR LANG 1", "3.0", "1.75", "1.50", null, deadline),
-                grade(student, fetchedAt, "ITE14-A", "ITE 14", "3.0", "1.50", "1.75", null, deadline),
-                grade(student, fetchedAt, "ITE30-A", "ITE 30", "3.0", "1.00", "1.25", null, deadline),
-                grade(student, fetchedAt, "CFE106A-A", "CFE 106A", "2.0", "1.25", "1.50", null, deadline));
+                grade(student, fetchedAt, "IT411-A", "IT 411", "3.0", g, g, g),
+                grade(student, fetchedAt, "IT412-A", "IT 412", "3.0", g, g, g),
+                grade(student, fetchedAt, "FL1-A", "FOR LANG 1", "3.0", g, g, g),
+                grade(student, fetchedAt, "ITE14-A", "ITE 14", "3.0", g, g, g),
+                grade(student, fetchedAt, "ITE30-A", "ITE 30", "3.0", g, g, g),
+                grade(student, fetchedAt, "CFE106A-A", "CFE 106A", "2.0", g, g, g));
         gradeRecordRepository.saveAll(records);
     }
 
     private static GradeRecordEntity grade(Student student, Instant fetchedAt, String classCode,
                                            String courseNumber, String units, String prelim,
-                                           String midterm, String finalGrade, LocalDate deadline) {
+                                           String midterm, String finalGrade) {
         return GradeRecordEntity.builder()
                 .student(student)
                 .semesterLabel(DEMO_SEMESTER)
@@ -237,10 +237,7 @@ public class DataInitializer implements CommandLineRunner {
                 .tentativeFinalGrade(midterm)
                 .finalGrade(finalGrade)
                 .weights("PRELIM 30% / MIDTERM 30% / FINAL 40%")
-                // Current-semester grades are withheld until the student completes the evaluation.
-                .gradeStatus(GradeStatus.PENDING_EVALUATION)
-                .evaluationUrl("/api/legacy/evaluation?class=" + classCode)
-                .completionDeadline(deadline)
+                .gradeStatus(GradeStatus.GRADED)
                 .build();
     }
 
