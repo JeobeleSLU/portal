@@ -94,6 +94,9 @@ services:
       - 8.8.8.8
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+      # Set to "true" to show the one-click "Dev login as Demo Student (0000-0001)"
+      # button on the login page. The backend seeds the demo account under every profile.
+      NEXT_PUBLIC_DEV_LOGIN: "true"
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
