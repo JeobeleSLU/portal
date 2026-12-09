@@ -14,6 +14,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Rewrites are resolved at build time, so this must be baked into the bundle.
 ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:49152
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+# Dev login bypass — set to "true" to show the one-click demo-login button on /login.
+ARG NEXT_PUBLIC_DEV_LOGIN=false
+ENV NEXT_PUBLIC_DEV_LOGIN=${NEXT_PUBLIC_DEV_LOGIN}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN bun run build

@@ -84,6 +84,9 @@ services:
       args:
         # Baked into the Next.js rewrite at build time (container-network host).
         NEXT_PUBLIC_API_BASE_URL: http://backend:8080
+        # Set to "true" to show the one-click "Dev login as Demo Student (0000-0001)"
+        # button on the login page.
+        NEXT_PUBLIC_DEV_LOGIN: "true"
     container_name: portal-frontend
     # WORKAROUND: Docker Desktop's embedded DNS forwarder (127.0.0.11 -> host 192.168.65.7)
     # fails to resolve external names in this environment, so the container cannot reach
