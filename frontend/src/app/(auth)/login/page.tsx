@@ -73,6 +73,32 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  /** Dev-only: one-click login as the seeded demo account (no legacy portal, no password). */
+  const DEV_ID_NUMBER = "0000-0001";
+  const isDev = process.env.NODE_ENV === "development";
+
+  const handleDevLogin = async () => {
+    if (!isDev) return;
+    setError(null);
+    setLoading(true);
+    try {
+      setIdNumber(DEV_ID_NUMBER);
+      setPassword("dev-bypass");
+      await clientApi.post("/auth/dev-login", { idNumber: DEV_ID_NUMBER });
+      router.push(redirect);
+      router.refresh();
+    } catch (err: unknown) {
+      if (err instanceof Error && "status" in err) {
+        const apiErr = err as { status: number; message: string };
+        setError(apiErr.message || "Dev login failed.");
+      } else {
+        setError("An unexpected error occurred");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -242,6 +268,21 @@ function LoginForm() {
               >
                 Sign in
               </Button>
+
+              {/* Dev bypass: one-click login as the seeded demo account (dev profile only). */}
+              {isDev && (
+                <Button
+                  type="button"
+                  size="lg"
+                  fullWidth
+                  loading={loading}
+                  onClick={handleDevLogin}
+                  variant="secondary"
+                  className="mt-space-xs rounded-lg font-semibold tracking-wide"
+                >
+                  Dev login as Demo Student (0000-0001)
+                </Button>
+              )}
 
               {loading && (
                 <p role="status" className="text-center text-body-sm text-on-surface-variant">

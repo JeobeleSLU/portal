@@ -9,6 +9,7 @@ import com.bitlag.portal.integration.legacy.client.LegacyHttpClient;
 import com.bitlag.portal.integration.legacy.dto.DashboardData;
 import com.bitlag.portal.integration.legacy.parser.HomeParser;
 import com.bitlag.portal.mapper.PortalMapper;
+import com.bitlag.portal.exception.LegacySessionExpiredException;
 import com.bitlag.portal.repository.StudentRepository;
 import com.bitlag.portal.security.SessionKeys;
 import jakarta.servlet.http.Cookie;
@@ -70,6 +71,39 @@ public class AuthService {
         DashboardData dashboard = homeParser.parse(homePage, semesterLabel);
 
         Student student = upsertStudent(request.idNumber(), dashboard, semesterLabel);
+
+        session.setAttribute(SessionKeys.PORTAL_STUDENT_ID, student.getId());
+        session.setAttribute(SessionKeys.PORTAL_STUDENT_NAME, student.getFullName());
+        session.setAttribute(SessionKeys.PORTAL_STUDENT_PROGRAM, student.getProgram());
+        session.setAttribute(SessionKeys.PORTAL_SEMESTER_LABEL, semesterLabel);
+
+        return new MeResponse(student.getIdNumber(), student.getFullName(), student.getProgram(),
+                semesterLabel, capabilities());
+    }
+
+    /**
+     * Dev-only login bypass. Authenticates against the locally seeded demo account instead of the
+     * legacy portal — no network call, no cookie jar, no password check.
+     *
+     * <p><strong>Dev-only.</strong> Only reachable through {@link DevAuthController}, which is
+     * gated behind the {@code dev} profile. The requested id number must match a seeded student
+     * row (see {@link com.bitlag.portal.config.DataInitializer#DEMO_ID_NUMBER}); otherwise login
+     * fails with {@link LegacySessionExpiredException}.
+     *
+     * @param idNumber the seeded demo id number (e.g. {@code 0000-0001})
+     * @param session the HTTP session to populate
+     * @return a {@link MeResponse} for the seeded student
+     * @throws LegacySessionExpiredException when no seeded student matches {@code idNumber}
+     */
+    @Transactional
+    public MeResponse devLogin(String idNumber, HttpSession session) {
+        Student student = studentRepository.findByIdNumber(idNumber)
+                .orElseThrow(() -> new LegacySessionExpiredException(
+                        "No seeded student for id number %s — is the dev profile seeded?".formatted(idNumber)));
+
+        String semesterLabel = student.getCurriculumTerm() != null && !student.getCurriculumTerm().isBlank()
+                ? student.getCurriculumTerm()
+                : SemesterLabelResolver.UNKNOWN;
 
         session.setAttribute(SessionKeys.PORTAL_STUDENT_ID, student.getId());
         session.setAttribute(SessionKeys.PORTAL_STUDENT_NAME, student.getFullName());
