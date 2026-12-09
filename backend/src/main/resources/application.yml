@@ -160,6 +160,15 @@ portal:
     soa:
       enabled: ${PORTAL_MODULES_SOA_ENABLED:true}
 
+  # ---------------------------------------------------------------------------
+  # Demo seeded account — active under every profile (dev, prod, ...) so the seeded
+  # demo student (0000-0001 / Demo Student / BSIT) is always available for inspecting
+  # the frontend without an iSLU account. Disabled only in the test profile.
+  # ---------------------------------------------------------------------------
+  demo:
+    seeded-account:
+      enabled: ${PORTAL_DEMO_SEEDED_ACCOUNT_ENABLED:true}
+
 # =============================================================================
 # Actuator
 # =============================================================================

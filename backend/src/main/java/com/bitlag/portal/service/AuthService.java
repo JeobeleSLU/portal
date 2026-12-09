@@ -82,13 +82,13 @@ public class AuthService {
     }
 
     /**
-     * Dev-only login bypass. Authenticates against the locally seeded demo account instead of the
-     * legacy portal — no network call, no cookie jar, no password check.
+     * Login bypass for the seeded demo account. Authenticates against the locally seeded demo
+     * account instead of the legacy portal — no network call, no cookie jar, no password check.
      *
-     * <p><strong>Dev-only.</strong> Only reachable through {@link DevAuthController}, which is
-     * gated behind the {@code dev} profile. The requested id number must match a seeded student
-     * row (see {@link com.bitlag.portal.config.DataInitializer#DEMO_ID_NUMBER}); otherwise login
-     * fails with {@link LegacySessionExpiredException}.
+     * <p><strong>Special account.</strong> Only reachable through {@link DevAuthController}. The
+     * requested id number must match a seeded student row (see {@link
+     * com.bitlag.portal.config.DataInitializer#DEMO_ID_NUMBER}); otherwise login fails with
+     * {@link LegacySessionExpiredException}.
      *
      * @param idNumber the seeded demo id number (e.g. {@code 0000-0001})
      * @param session the HTTP session to populate

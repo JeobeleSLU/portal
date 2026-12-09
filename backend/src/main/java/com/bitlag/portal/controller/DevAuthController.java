@@ -9,24 +9,24 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Dev-only login bypass. Authenticates directly against the locally seeded demo account instead
- * of the legacy portal — no network call, no cookie jar, no password check.
+ * Login bypass for the seeded demo account. Authenticates directly against the locally seeded
+ * demo account instead of the legacy portal — no network call, no cookie jar, no password check.
  *
- * <p>Only active under the {@code dev} profile, so this endpoint never exists in production.
- * Use it to develop the frontend against a seeded database without an iSLU account:
+ * <p><strong>Special account.</strong> The seeded demo student ({@code 0000-0001} / "Demo
+ * Student" / BSIT) is seeded under every profile by {@link com.bitlag.portal.config.DataInitializer},
+ * so this endpoint exists in dev and prod alike. Use it to inspect the frontend as the demo
+ * student without an iSLU account:
  * {@code POST /api/auth/dev-login} with body {@code { "idNumber": "0000-0001" }}.
  */
 @RestController
 @RequestMapping("/api/auth")
-@Tag(name = "Authentication (dev)", description = "Dev-only login bypass for the seeded demo account")
-@Profile("dev")
+@Tag(name = "Authentication (demo)", description = "Login bypass for the seeded demo account")
 @RequiredArgsConstructor
 public class DevAuthController {
 
@@ -38,7 +38,7 @@ public class DevAuthController {
      * {@code GET /api/me} and all module endpoints work immediately afterwards.
      */
     @PostMapping("/dev-login")
-    @Operation(summary = "Dev-only: log in as the seeded demo student")
+    @Operation(summary = "Log in as the seeded demo student")
     public MeResponse devLogin(@Valid @RequestBody DevLoginRequest request, HttpServletRequest httpRequest) {
         HttpSession session = httpRequest.getSession(true);
         httpRequest.changeSessionId();

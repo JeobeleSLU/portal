@@ -110,6 +110,16 @@ portal:
     soa:
       enabled: ${PORTAL_MODULES_SOA_ENABLED:false}
 
+  # ---------------------------------------------------------------------------
+  # Demo seeded account (test)
+  #
+  # Disabled for the test profile so the H2 schema stays empty and the context-load test
+  # remains a pure wiring check. DataInitializer is gated on portal.demo.seeded-account.enabled.
+  # ---------------------------------------------------------------------------
+  demo:
+    seeded-account:
+      enabled: ${PORTAL_DEMO_SEEDED_ACCOUNT_ENABLED:false}
+
 # =============================================================================
 # Actuator
 # =============================================================================

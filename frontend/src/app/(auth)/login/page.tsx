@@ -73,12 +73,12 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  /** Dev-only: one-click login as the seeded demo account (no legacy portal, no password). */
+  /** One-click login as the seeded demo account (no legacy portal, no password). */
   const DEV_ID_NUMBER = "0000-0001";
-  const isDev = process.env.NODE_ENV === "development";
+  const showDevLogin = process.env.NEXT_PUBLIC_DEV_LOGIN === "true";
 
   const handleDevLogin = async () => {
-    if (!isDev) return;
+    if (!showDevLogin) return;
     setError(null);
     setLoading(true);
     try {
@@ -269,8 +269,9 @@ function LoginForm() {
                 Sign in
               </Button>
 
-              {/* Dev bypass: one-click login as the seeded demo account (dev profile only). */}
-              {isDev && (
+              {/* Demo bypass: one-click login as the seeded demo account.
+                   Shown only when NEXT_PUBLIC_DEV_LOGIN=true, so it can be enabled in prod too. */}
+              {showDevLogin && (
                 <Button
                   type="button"
                   size="lg"

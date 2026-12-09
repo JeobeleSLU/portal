@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,12 +49,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Seeds a complete demo snapshot set on startup so the frontend can be developed against a
- * {@code dev} database without an iSLU account.
+ * Seeds a complete demo snapshot set on startup so the frontend can be inspected against a
+ * database without an iSLU account.
  *
- * <p><strong>Only active under the {@code dev} profile.</strong> The {@code test} profile used by
- * {@code PortalApplicationTests} never loads this bean, so the H2 schema stays empty and the
- * context-load test remains a pure wiring check.</p>
+ * <p>Active under every profile by default (controlled by {@code portal.demo.seeded-account.enabled};
+ * defaults to {@code true}). The {@code test} profile used by {@code PortalApplicationTests} never
+ * loads this bean because that property defaults to {@code false} there, so the H2 schema stays
+ * empty and the context-load test remains a pure wiring check.</p>
+ *
+ * <p>Seeding is skipped when the demo student already exists, so restarting the container never
+ * duplicates rows. Drop the {@code mysql_data} volume to force a re-seed.</p>
  *
  * <p>Three invariants keep the seeded rows visible through {@code PortalQueryService}:</p>
  * <ol>
@@ -73,7 +77,10 @@ import java.util.List;
  * duplicates rows. Drop the {@code mysql_data} volume to force a re-seed.</p>
  */
 @Component
-@Profile("dev")
+@ConditionalOnProperty(
+        name = "portal.demo.seeded-account.enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
